@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Refine"
+  short_description: "Turn vague project ideas into verifiable specs"
+  default_prompt: "把这个模糊想法收敛成可验证规格。"
