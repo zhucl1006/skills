@@ -10,6 +10,26 @@
 
 ## 可用 Skills
 
+### project-refine
+
+**项目想法收敛工具** - 将模糊想法、功能方向或问题陈述压缩成可验证规格，为后续计划和实现提供可靠输入。
+
+**使用场景：**
+- 用户只有模糊想法，还不能安全进入开发计划
+- 需求缺少问题定义、目标用户、成功标准、约束或最终产物类型
+- 需要先标注外部事实缺口，避免在错误目标上推进实现
+- 需要在 `project-planning` 前确认规格是否可验证
+
+**触发方式：**
+- "帮我收敛这个想法" / "先 refine 一下"
+- "把这个模糊需求整理成规格"
+- "先别开发，帮我明确问题和验收标准"
+
+**输出：**
+- 🧭 可验证规格：问题、用户、成功标准、约束、外部事实缺口、最终产物类型
+
+---
+
 ### project-docs-setup
 
 **项目文档结构创建助手** - 作为资深产品经理，通过多轮对话深入了解项目需求，分析合理性并提供最佳实践建议，最终生成完整的技术文档体系。
@@ -95,7 +115,12 @@
        ├─ 提取架构和功能信息
        └─ 生成完整文档体系
    ↓
-3. 使用 project-planning 制定开发计划
+3. 使用 project-refine 收敛模糊想法
+   ├─ 明确问题、用户、成功标准、约束
+   ├─ 标注外部事实缺口
+   └─ 输出可验证规格
+   ↓
+4. 使用 project-planning 制定开发计划
    ├─ Brainstorming 模式：需求不明确时
    │   ├─ 多轮对话澄清需求
    │   ├─ 探索多种方案
@@ -104,24 +129,25 @@
    └─ Writing Plans 模式：需求明确时
        └─ 直接编写详细的 TDD 实现计划
    ↓
-4. 使用 project-workflow 执行开发
+5. 使用 project-workflow 执行开发
    ├─ 执行已有计划："执行 plan 001"
    ├─ TDD 驱动开发
    ├─ 自动代码审查
    └─ 更新项目文档
    ↓
-5. 持续迭代
+6. 持续迭代
    └─ 文档和代码保持同步
 ```
 
-**三个 skill 的关系：**
+**四个 skill 的关系：**
 - **project-docs-setup**: 文档创建（产品经理角色）→ 创建项目文档体系
+- **project-refine**: 想法收敛（规格定义角色）→ 将模糊想法压缩成可验证规格
 - **project-planning**: 计划制定（架构师角色）→ 制定功能开发计划
 - **project-workflow**: 开发执行（工程师角色）→ 执行计划并更新文档
 
 **建议流程：**
 ```
-project-docs-setup → project-planning → project-workflow
+project-docs-setup → project-refine → project-planning → project-workflow
 ```
 
 ## 安装方法
@@ -130,10 +156,11 @@ project-docs-setup → project-planning → project-workflow
 
 ```bash
 # 安装所有 skills（推荐）
-npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup --skill project-planning --skill project-workflow
+npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
 
 # 或单独安装
 npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup
+npx skills add https://github.com/zhucl1006/skills --skill project-refine
 npx skills add https://github.com/zhucl1006/skills --skill project-planning
 npx skills add https://github.com/zhucl1006/skills --skill project-workflow
 ```
@@ -144,10 +171,11 @@ npx skills add https://github.com/zhucl1006/skills --skill project-workflow
 cd /path/to/this/repo
 
 # 安装所有 skills
-npx skills add . --skill project-docs-setup --skill project-planning --skill project-workflow
+npx skills add . --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
 
 # 或单独安装
 npx skills add . --skill project-docs-setup
+npx skills add . --skill project-refine
 npx skills add . --skill project-planning
 npx skills add . --skill project-workflow
 ```
@@ -162,12 +190,16 @@ npx skills add . --skill project-workflow
 # 或直接说："创建项目文档"
 # 或描述你的项目："帮我创建一个在线教育平台的文档"
 
-# 2. 制定功能开发计划
+# 2. 如果想法仍然模糊，先收敛成可验证规格
+/project-refine
+# 或说："帮我收敛这个想法"
+
+# 3. 制定功能开发计划
 /project-planning
 # 或说："帮我规划用户认证功能"
 # 或说："为 XXX 功能编写实现计划"
 
-# 3. 执行开发任务
+# 4. 执行开发任务
 /project-workflow
 # 或说："执行 plan 001"
 ```
@@ -179,7 +211,10 @@ npx skills add . --skill project-workflow
 /project-docs-setup
 # 可以选择"根据代码生成文档"模式
 
-# 如果已有文档但需要新功能计划
+# 如果已有文档但需求仍模糊，先收敛规格
+/project-refine
+
+# 规格清晰后，制定计划
 /project-planning
 
 # 如果已有计划，直接执行
@@ -193,6 +228,9 @@ npx skills add . --skill project-workflow
 ```bash
 # 创建文档
 /project-docs-setup
+
+# 收敛想法
+/project-refine
 
 # 制定计划
 /project-planning
@@ -216,6 +254,8 @@ skills/
 │       ├── SAD-template.md               # 架构设计文档模板
 │       ├── AI-DEVELOPMENT-GUIDE-template.md  # 开发指南模板
 │       └── module-template.md            # 模块文档模板
+├── project-refine/                        # 项目想法收敛 skill
+│   └── SKILL.md                          # Skill 主文件
 ├── project-planning/                      # 项目计划制定 skill
 │   ├── SKILL.md                          # Skill 主文件
 │   └── plan-templates/                   # 计划模板
@@ -234,7 +274,7 @@ skills/
 - API 和数据库设计文档
 
 ### 🤖 智能开发工作流
-- 三阶段工作流：文档创建 → 计划制定 → 开发执行
+- 四阶段工作流：文档创建 → 想法收敛 → 计划制定 → 开发执行
 - 自动识别任务类型和需求清晰度
 - TDD 驱动开发
 - 自动代码质量检查和优化
@@ -244,6 +284,12 @@ skills/
 - 合理性分析和风险识别
 - 基于最佳实践的专业建议
 - 架构设计和技术选型指导
+
+### 🧭 想法收敛
+- 将模糊想法压缩成可验证规格
+- 明确问题、用户、成功标准和约束
+- 标注外部事实缺口，避免带着未知条件进入实现
+- 可结合 Brainstorming 发散，但最终回到规格收敛
 
 ### 📋 灵活的计划制定
 - Brainstorming 模式：需求不明确时的探索式对话
@@ -259,7 +305,7 @@ skills/
 
 ## 文档结构示例
 
-使用这两个 skills 后，你的项目会有如下结构：
+使用这些 skills 后，你的项目会有如下结构：
 
 ```
 your-project/
