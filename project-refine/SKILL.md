@@ -28,6 +28,7 @@ description: Use when a project idea, feature request, product direction, or pro
 - 可验证优先：所有成功标准都应能被测试、观察或人工验收。
 - 不越阶段：本阶段不产出任务级实施计划，不进入编码。
 - 最小充分：只补齐进入下一阶段所需的信息，不扩展未来功能。
+- 图谱不前置：本阶段不注册、更新或查询 Code Review Graph；只识别后续 planning 是否必须进行代码影响分析。
 
 ## 工作流程
 
@@ -42,7 +43,8 @@ description: Use when a project idea, feature request, product direction, or pro
 3. 若字段缺失，一次只问一个最关键问题；优先给 2-3 个选项和推荐。
 4. 若方向空间太大，可结合 `brainstorming` 发散候选方向。
 5. 发散后必须回到收敛，输出可验证规格。
-6. 明确下一步：进入 `project-planning`、继续补外部事实，或停止。
+6. 如果规格涉及现有公共契约、跨模块流程、数据模型或重要界面流程，在产出中标记：`project-planning` 必须执行 `code-review-graph` 影响分析。
+7. 明确下一步：进入 `project-planning`、继续补外部事实，或停止。
 
 ## 与 Brainstorming 的关系
 
@@ -106,6 +108,12 @@ description: Use when a project idea, feature request, product direction, or pro
 - 已确认：
 - 假设：
 - 需要用户确认：
+
+## 8. 下游代码影响分析要求
+
+- 是否需要 `code-review-graph`：是 / 否
+- 触发原因：公共契约 / 跨模块流程 / 数据模型 / 重要界面流程 / 不适用
+- 交给 `project-planning` 的候选模块或契约：
 ```
 
 ## 退出条件

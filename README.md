@@ -71,6 +71,7 @@
 
 **输出：**
 - 📝 docs/plans/001-feature-name.md - 开发计划（包含设计和实施，根据复杂度决定详细程度）
+- 🔎 非微小工程任务的 Code Review Graph 影响分析、公共契约和验证矩阵
 
 **工作模式：**
 - **Brainstorming 模式**：需求不明确时，通过多轮对话澄清需求、探索方案、展示设计
@@ -91,7 +92,8 @@
 - ✅ 执行指定的开发计划（如 "执行 plan 001"）
 - ✅ TDD 驱动开发流程
 - ✅ 自动代码质量检查（使用通用型 agent）
-- ✅ 上下文压缩与上下文胶囊，降低长任务 token 消耗并支持中断恢复
+- ✅ Code Review Graph 实施前复核、修改后影响检查与失败降级
+- ✅ 控制命令输出长度，并以简短摘要完成交付
 - ✅ 自动更新项目文档
 
 **触发方式：**
@@ -150,6 +152,40 @@
 ```
 project-docs-setup → project-refine → project-planning → project-workflow
 ```
+
+## Code Review Graph 集成
+
+非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更会启用 `code-review-graph`。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
+
+**能力分工：**
+
+- CLI 是基础路径，负责仓库注册检查、图谱状态、更新和修改后 `detect-changes`。
+- MCP 是优先增强路径，实际暴露且调用成功时用于 impact-radius、affected-flow、minimal-context 和 review-context；常见工具名为 `get_impact_radius_tool`、`get_affected_flows_tool`、`get_minimal_context_tool` 和 `get_review_context_tool`，以当前环境实际暴露名称为准。
+- MCP 仅有配置但未暴露、调用失败，或图谱为空/陈旧且无法刷新时，只记录一次限制并立即降级到 `rg`、真实 diff、测试、包边界、schema、配置和仓库 harness。
+- 图谱用于减少全仓读取和辅助影响分析，不替代测试、CI、类型检查、安全检查或项目专属 harness。
+
+**基础检查：**
+
+```bash
+ROOT="$(git rev-parse --show-toplevel)"
+uvx code-review-graph repos
+uvx code-review-graph status --repo "$ROOT"
+```
+
+仓库未注册时，skill 不会自动注册。使用准确根目录和唯一 alias 显式执行：
+
+```bash
+uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
+```
+
+图谱陈旧时刷新；修改完成后检查实际影响：
+
+```bash
+uvx code-review-graph update --repo "$ROOT" --base HEAD --brief
+uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief
+```
+
+`.code-review-graph/` 是本地派生数据，不应提交到版本库。
 
 ## 安装方法
 

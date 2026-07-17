@@ -4,11 +4,11 @@
 
 **Plan ID：** `002-project-workflow-context-compression`
 **创建时间：** 2026-07-06
-**最后更新：** 2026-07-06 22:18
+**最后更新：** 2026-07-07 15:49
 **当前状态：** 已完成
 **负责人：** Codex
-**目标：** 优化 `project-workflow`，加入可执行的上下文压缩机制，保留关键执行信息、降低 token 消耗，并减少长任务中断或漂移风险。
-**架构摘要：** 在 `project-workflow/SKILL.md` 中新增“上下文预算与压缩”阶段，定义 `context capsule` 的内容、触发时机、更新规则和恢复流程。计划文件仍是 source of truth；上下文胶囊是派生执行态，服务于恢复、交接和压缩。
+**目标：** 优化 `project-workflow` 对长上下文的处理边界，避免 skill 伪装成可以自动触发 Codex `/compact`。
+**架构摘要：** 最终决策改为取消独立“上下文预算与压缩”阶段，不再维护 `context capsule`。`project-workflow` 只在执行原则和异常处理中提示：当上下文明显过大时，由用户手动执行 Codex `/compact`；skill 和 hook 不主动触发压缩。
 **技术栈：** Markdown skill、Codex Skill frontmatter、现有 project-skills 文档工作流
 
 ---
@@ -30,7 +30,7 @@
 | 任务ID | 任务名称 | 执行模式 | 并行组 | 依赖任务 | 状态 | 负责人 | 开始时间 | 完成时间 | 阻塞原因 | 验证证据 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T01 | 定义上下文胶囊契约 | 串行 | - | 无 | 已完成 | Codex | 2026-07-06 21:57 | 2026-07-06 21:59 | 无 | `rg -n "context capsule|上下文胶囊|source of truth" project-workflow/SKILL.md` 通过 |
-| T02 | 将压缩阶段接入核心流程 | 串行 | - | T01 | 已完成 | Codex | 2026-07-06 21:59 | 2026-07-06 22:00 | 无 | `rg -n "Phase 2|上下文预算" project-workflow/SKILL.md` 通过 |
+| T02 | 将压缩阶段接入核心流程 | 串行 | - | T01 | 已完成 | Codex | 2026-07-06 21:59 | 2026-07-06 22:00 | 无 | `rg -n "/compact|Phase 2|上下文预算" project-workflow/SKILL.md` 通过 |
 | T03 | 定义压缩触发点与恢复规则 | 串行 | - | T02 | 已完成 | Codex | 2026-07-06 22:00 | 2026-07-06 22:01 | 无 | `rg -n "压缩触发|恢复顺序|继续|敏感" project-workflow/SKILL.md` 通过 |
 | T04 | 同步 README 的功能说明 | 串行 | - | T03 | 已完成 | Codex | 2026-07-06 22:01 | 2026-07-06 22:02 | 无 | `rg -n "上下文压缩|上下文胶囊|context capsule" README.md project-workflow/SKILL.md` 通过 |
 | T05 | 完成文档一致性验证 | 串行 | - | T04 | 已完成 | Codex | 2026-07-06 22:02 | 2026-07-06 22:04 | 无 | `git diff --check` 通过 |
@@ -50,6 +50,9 @@
 | 2026-07-06 22:02 | T04 | README 同步 | Codex | `project-workflow` 功能特性新增上下文压缩与上下文胶囊 |
 | 2026-07-06 22:04 | T05 | 完成验证与计划收口 | Codex | `git diff --check` 通过，计划状态更新为已完成 |
 | 2026-07-06 22:18 | T05 | 优化阶段编号 | Codex | 将 `project-workflow` 阶段整理为连续 `Phase 0-5`，并移除胶囊模板中的 Markdown 标题 |
+| 2026-07-07 09:03 | T05 | 补充 `/compact` 语义 | Codex | 明确上下文胶囊不是压缩动作本身，真实压缩必须使用 Codex `/compact` |
+| 2026-07-07 09:18 | T05 | 取消压缩章节 | Codex | 按用户选择 B 删除独立压缩阶段和 `context capsule`，仅保留手动 `/compact` 提示原则 |
+| 2026-07-07 15:49 | T05 | 加入输出预算规则 | Codex | 在 `project-workflow` 中加入命令输出限长与最终回复简短摘要规则，进一步减少 token 消耗 |
 
 ---
 
@@ -60,19 +63,19 @@
 **业务背景：**
 - `project-workflow` 负责长链路开发执行，当前会读取项目文档、计划、代码、测试输出和审查结果。
 - 长任务中上下文会快速膨胀，导致 token 消耗高、执行过程漂移、恢复时反复读取和复述背景。
-- 用户希望自动压缩有效上下文：保留重要信息，减少 token 使用，避免过大上下文导致 AI 执行失败。
+- 用户最终确认不需要上下文胶囊；该需求本意是 Codex 运行上下文过大时触发或提示 `/compact`，减少后续 token 消耗。
 
 **核心目标：**
-- 明确 `project-workflow` 何时压缩上下文。
-- 明确压缩后必须保留哪些信息、丢弃哪些信息。
-- 将压缩结果沉淀为可追踪执行态，便于中断恢复和连续“继续”。
+- 明确 `project-workflow` 不自行模拟上下文压缩，也不维护上下文胶囊。
+- 明确 skill 层只能提示用户手动执行 Codex `/compact`。
+- 保持计划文件作为恢复执行的唯一 source of truth。
 - 保持方案简单，不引入脚本、依赖或复杂状态机。
 
 **范围内（In Scope）：**
-- [x] 更新 `project-workflow/SKILL.md` 的核心流程，新增上下文压缩阶段。
-- [x] 定义 `context capsule` 的推荐文件命名、内容模板和 source-of-truth 边界。
-- [x] 定义压缩触发时机：启动、任务完成、日志膨胀、审查前、失败重试、恢复中断。
-- [x] 定义恢复规则：优先读上下文胶囊，再按需读完整计划和相关文档。
+- [x] 更新 `project-workflow/SKILL.md` 的核心流程，取消独立上下文压缩阶段。
+- [x] 删除 `context capsule` 规则，避免把恢复摘要误当作压缩机制。
+- [x] 在执行原则与异常处理中保留手动 `/compact` 提示。
+- [x] 明确 plan 文件仍是恢复执行的 source of truth。
 - [x] 更新 `README.md` 中 `project-workflow` 的功能说明。
 
 **范围外（Out of Scope）：**
@@ -86,29 +89,29 @@
 
 | 步骤 | 角色 | 操作 | 系统响应 | 验证点 |
 |---|---|---|---|---|
-| 1 | 用户 | 执行已有 plan | `project-workflow` 读取 plan，并创建或刷新上下文胶囊 | 计划仍为 source of truth |
-| 2 | Codex | 完成单个任务 | 更新任务状态、执行记录和上下文胶囊 | 胶囊包含当前状态与下一步 |
-| 3 | Codex | 遇到大日志、审查循环或失败重试 | 先压缩关键事实，再继续执行 | 不把完整日志塞入长期上下文 |
-| 4 | 用户 | 中断后说“继续” | Codex 先读上下文胶囊恢复状态 | 不重复铺陈全部背景 |
+| 1 | 用户 | 执行已有 plan | `project-workflow` 读取 plan | 计划仍为 source of truth |
+| 2 | Codex | 完成单个任务 | 更新任务状态与执行记录 | 不创建额外上下文档案 |
+| 3 | Codex | 遇到大日志、审查循环或失败重试 | 如上下文过大，提示用户手动执行 Codex `/compact` | 不把完整日志塞入长期上下文 |
+| 4 | 用户 | `/compact` 后或中断后说“继续” | Codex 重新读取计划文件恢复状态 | 不依赖上下文胶囊 |
 | 5 | Codex | 完成交付 | 计划、README、验证证据保持一致 | 文档检查通过 |
 
 ### 1.3 验收标准（AC）草案
 
 | AC-ID | 可测试条目 | 验证方式（自动/手动） | 对应测试 | 状态 |
 |---|---|---|---|---|
-| AC-01 | `project-workflow/SKILL.md` 明确新增上下文压缩阶段 | 手动 | 审查 `Phase 2` 上下文预算与压缩章节 | 已验证 |
-| AC-02 | 文档明确 `context capsule` 是派生执行态，plan 仍是 source of truth | 手动 | 审查 source-of-truth 说明 | 已验证 |
-| AC-03 | 文档列出必须保留与应丢弃的信息类型 | 手动 | 审查压缩规则表 | 已验证 |
-| AC-04 | 文档列出至少 6 个压缩触发点 | 手动 | 审查触发时机列表 | 已验证 |
-| AC-05 | 文档定义恢复中断和连续“继续”的读取顺序 | 手动 | 审查恢复流程 | 已验证 |
-| AC-06 | README 已同步 `project-workflow` 支持上下文压缩 | 手动 | 审查 README diff | 已验证 |
+| AC-01 | `project-workflow/SKILL.md` 不再包含独立上下文压缩阶段 | 手动 | 审查 Phase 目录 | 已验证 |
+| AC-02 | 文档不再包含 `context capsule` 规则 | 手动 | 搜索 `context capsule` / `上下文胶囊` | 已验证 |
+| AC-03 | 文档明确上下文过大时提示用户手动执行 `/compact` | 手动 | 搜索 `/compact` | 已验证 |
+| AC-04 | 文档没有声明 skill 或 hook 可主动触发 `/compact` | 手动 | 审查执行原则与异常处理 | 已验证 |
+| AC-05 | 恢复中断仍以计划文件为 source of truth | 手动 | 审查异常处理 | 已验证 |
+| AC-06 | README 不再声明 `project-workflow` 提供上下文压缩功能 | 手动 | 审查 README diff | 已验证 |
 | AC-07 | 变更通过 Markdown 基础检查 | 自动 | `git diff --check` | 已验证 |
 
 ### 1.4 风险与应对
 
 | 风险ID | 风险描述 | 影响 | 概率 | 是否阻塞开发 | 前置处理任务 | 应对策略 | 责任人 |
 |---|---|---|---|---|---|---|---|
-| R-01 | 上下文胶囊与计划文件出现冲突 | 高 | 中 | 是 | T01 | 明确计划是 source of truth，胶囊只记录当前执行态和引用 | Codex |
+| R-01 | 上下文胶囊与计划文件出现冲突 | 高 | 中 | 是 | T01 | 明确计划是 source of truth，胶囊只记录 `/compact` 前后的当前执行态和引用 | Codex |
 | R-02 | 规则过重，导致每次小任务都增加维护负担 | 中 | 中 | 否 | T02 | 只要求在阶段门、任务完成和上下文膨胀时更新，避免每步都写 | Codex |
 | R-03 | 压缩丢失关键决策或验证证据 | 高 | 中 | 是 | T01 | 使用固定字段：目标、范围、决策、文件、验证、阻塞、下一步 | Codex |
 | R-04 | 引入脚本或 token 计数导致过度设计 | 中 | 低 | 否 | 无 | 本计划只改 Markdown 规则，后续如有明确需求再扩展自动化 | Codex |

@@ -97,6 +97,9 @@ public
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
 
+# Local code review graph data
+.code-review-graph/
+
 # yarn v2
 .yarn/cache
 .yarn/unplugged
