@@ -419,6 +419,23 @@ Phase 3 - 优化迭代:
 
 适用于已有代码但缺少文档的项目。
 
+### Code Review Graph 条件增强
+
+仅模式 B 在分析已有代码时使用 Code Review Graph；模式 A 的新项目文档创建不要求图谱。
+
+1. 先用 `git rev-parse --show-toplevel` 确认准确仓库，使用 `uvx code-review-graph repos` 和 `uvx code-review-graph status --repo "$ROOT"` 检查注册与新鲜度。
+2. CLI 是基础路径。MCP 工具实际暴露且调用成功时，可使用 review-context/minimal-context 收敛需要读取的源码，使用 affected-flow 辅助识别跨模块流程和公共契约；工具名称以实际暴露为准，常见为 `get_review_context_tool`、`get_minimal_context_tool` 和 `get_affected_flows_tool`。
+3. 不得仅因 MCP 配置存在就宣称可用，不得静默注册仓库，也不得分析名称或结构相似的其他仓库。
+4. 图谱为空、陈旧且无法刷新或查询失败时，只记录一次限制，立即继续现有代码结构扫描，并用 `rg`、入口文件、测试、API、schema、配置和包边界交叉验证。
+5. 图谱只用于减少全仓读取和辅助发现架构关系，不得替代源码核对；生成的 SAD、模块、API 和数据库文档仍以实际代码为准。
+
+未注册时向用户提供：
+
+```bash
+ROOT="$(git rev-parse --show-toplevel)"
+uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
+```
+
 ### Phase 1B: 代码库分析（Code Analysis）
 
 通过分析现有代码，理解项目实现和架构。
