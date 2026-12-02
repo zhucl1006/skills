@@ -37,7 +37,7 @@
 5. 返回创建结果，并简述写入内容
 
 推荐参数：
-- `project_key`: `AL`（除非用户指定其他项目）
+- `project_key`: `<PROJECT_KEY>`（使用用户指定的项目 Key）
 - `issue_type`: `Story`
 - `summary`: 使用精简标题
 - `description`: 使用完整用户故事
