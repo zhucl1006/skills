@@ -16,12 +16,12 @@ description: 通过敏捷需求 4 阶段前两段（产品愿景、用户画像�
 - 准备启动一个新产品模块、跨迭代大需求或 0→1 能力，需要定义 Epic 边界与业务指标
 - 需求只有一句老板/业务愿望，容易堆功能、跑偏，需要先用**影响地图（Impact Mapping）**砍掉伪需求
 - 需要把大目标切成 **MVP / Release 1 / Release 2** 发布切片，并列出旗下候选 Story 列表
-- 需要将确认后的 Epic 落到 Jira（默认项目 Key `AL`，也可按用户指定项目）
+- 需要将确认后的 Epic 落到 Jira（使用用户指定的项目 Key，如 `<PROJECT_KEY>`）
 
 不适用：
 - 已经是单个迭代内可完成的小功能 → 直接使用 `user-story-writer`
 - 已有清晰 Story 需要落到接口/状态机/测试映射 → 使用 `spec-writer`
-- 需要修改公司 `team-*` 流程状态 → 使用对应的公司技能，本技能不干涉 `team-*`
+- 需要修改外部项目管理看板或流程状态流转 → 本技能仅负责 Epic 规划与立项，不干涉流程状态变更
 
 ## 轻重自适应模式（避免过度文档化）
 
@@ -81,7 +81,7 @@ description: 通过敏捷需求 4 阶段前两段（产品愿景、用户画像�
 ### 6. 下游交接与 Jira 同步（需确认）
 
 仅在用户确认 Epic Brief 后：
-- **同步 Jira Epic**：若用户同意，使用 Jira MCP（`jira_create_issue` / `jira_update_issue`，`issue_type: Epic`，默认 `project_key: AL` 或用户指定项目）创建/更新 Epic，返回 Jira Key 与摘要。
+- **同步 Jira Epic**：若用户同意，使用 Jira MCP（`jira_create_issue` / `jira_update_issue`，`issue_type: Epic`，使用用户指定的 `project_key`，如 `<PROJECT_KEY>`）创建/更新 Epic，返回 Jira Key 与摘要。
 - **下游推荐**：列出已排好优先级的候选 Story，提示用户可直接点选某几条调用 `user-story-writer` 逐个细化并关联至本 Epic。
 
 ## 核心规则

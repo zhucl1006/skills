@@ -1,18 +1,18 @@
 # Agent Skills
 
-文档驱动的项目开发工作流技能集合。
+文档驱动的项目开发工作流与标准化压测技能集合。
 
 ## 简介
 
-这个仓库包含了一系列可以在 Claude Code 中使用的 AI Agent Skills，旨在提高开发效率和标准化工作流程。
+这个仓库包含了一系列可以在 AI Coding Agent（如 Claude Code / Codex 等）中使用的标准 Skills，涵盖**敏捷需求与规格定义、项目文档与研发执行、以及 API / BFF / 后端服务全生命周期压测**。
 
-核心理念：**文档先行，计划驱动** - 通过完善的项目文档和结构化的开发计划，确保项目开发有据可循、可追溯。
+核心理念：**文档先行，契约驱动，证据闭环** —— 通过人机双读的需求规格、结构化的开发计划与标准化的压测验证体系，确保从立项到容量验收全程可追溯、可复现。
 
-## 可用 Skills
+## 可用 Skills（共 10 个核心 Skills）
 
-### 敏捷需求与规格三件套（AI 时代人机双读）
+### 一、敏捷需求与规格三件套（AI 时代人机双读）
 
-#### epic-writer
+#### 1. epic-writer
 
 **Epic 规划与立项专家** - 用敏捷需求前两阶段（产品愿景、用户画像、影响地图、按需精益画布/用户旅程图/用户故事地图）把模糊业务目标拆解为带指标锚定与 MVP 切片的标准 Epic，并输出候选 Story 清单与 Jira Epic 同步支持。
 
@@ -26,9 +26,9 @@
 
 ---
 
-#### user-story-writer
+#### 2. user-story-writer
 
-**用户故事生成专家（AI 时代加强版）** - 通过单轮聚焦澄清、3C / INVEST 校验、Out of Scope 红线、编号化 GWT 验收标准（`AC-01..N`）与 DoR 就绪门禁，编写人机双读的高质量用户故事，并在确认后创建/更新 Jira Story（默认项目 `AL`，支持关联上级 Epic）。
+**用户故事生成专家（AI 时代加强版）** - 通过单轮聚焦澄清、3C / INVEST 校验、Out of Scope 红线、编号化 GWT 验收标准（`AC-01..N`）与 DoR 就绪门禁，编写人机双读的高质量用户故事，并在确认后创建/更新 Jira Story（使用用户指定的项目 Key，如 `<PROJECT_KEY>`，支持关联上级 Epic）。
 
 **使用场景：**
 - 把模糊需求或 Epic 切片细化为可估算、可测试的用户故事
@@ -40,7 +40,7 @@
 
 ---
 
-#### spec-writer
+#### 3. spec-writer
 
 **工程可执行规格专家** - 承接确认后的 User Story，在不扩大业务范围的前提下转化为人机双读的 **Executable Spec**：补齐数据模型/校验契约、接口定义、状态机与 UI 五态矩阵、异常错误码，以及 `AC-01..N` 到自动化测试的验证矩阵。
 
@@ -53,161 +53,145 @@
 
 ---
 
-### 项目文档与研发执行四件套
+### 二、项目文档与研发执行三件套
 
-### project-refine
+#### 4. project-docs-setup
 
-**项目想法收敛工具** - 将模糊想法、功能方向或问题陈述压缩成可验证规格，为后续计划和实现提供可靠输入。
-
-**使用场景：**
-- 用户只有模糊想法，还不能安全进入开发计划
-- 需求缺少问题定义、目标用户、成功标准、约束或最终产物类型
-- 需要先标注外部事实缺口，避免在错误目标上推进实现
-- 需要在 `project-planning` 前确认规格是否可验证
-
-**触发方式：**
-- "帮我收敛这个想法" / "先 refine 一下"
-- "把这个模糊需求整理成规格"
-- "先别开发，帮我明确问题和验收标准"
-
-**输出：**
-- 🧭 可验证规格：问题、用户、成功标准、约束、外部事实缺口、最终产物类型
-
----
-
-### project-docs-setup
-
-**项目文档结构创建助手** - 作为资深产品经理，通过多轮对话深入了解项目需求，分析合理性并提供最佳实践建议，最终生成完整的技术文档体系。
+**项目文档结构创建助手** - 通过多轮对话深入了解项目需求，分析合理性并提供最佳实践建议，或基于既有代码回补文档，生成完整的技术文档体系。
 
 **使用时机：**
 - 新项目启动，需要建立文档体系（推荐第一步）
 - 现有项目缺少规范文档，需要补充完善
 - 已有代码但缺少文档，需要根据代码回补文档
-- 需要专业的产品和架构分析建议
 
 **触发方式：**
-- "创建项目文档" / "初始化项目文档" / "设置项目文档"
-- "根据代码生成文档" / "回补项目文档" / "补充项目文档"
-- 直接描述项目需求，如"帮我创建一个在线教育平台的文档"
+- "创建项目文档" / "初始化项目文档" / "根据代码生成文档"
 
 **生成内容：**
-- 📄 docs/README.md - 文档索引
-- 📋 docs/specs/PRD.md - 产品需求文档
-- 🏗️ docs/specs/SAD.md - 软件架构设计
-- 📖 docs/guides/AI-DEVELOPMENT-GUIDE.md - AI 开发指南
-- 📦 docs/modules/*.md - 模块文档
-- 🗂️ 目录结构（plans/、database/、api/ 等）
+- 📄 `docs/README.md` - 文档索引
+- 📋 `docs/specs/PRD.md` - 产品需求文档
+- 🏗️ `docs/specs/SAD.md` - 软件架构设计
+- 📖 `docs/guides/AI-DEVELOPMENT-GUIDE.md` - AI 开发指南
+- 📦 `docs/modules/*.md` - 模块文档
+- 🗂️ 目录结构（`plans/`、`database/`、`api/` 等）
 
 ---
 
-### project-planning
+#### 5. project-planning
 
-**项目计划产出工具** - 通过需求澄清、设计讨论、计划编写，产出可执行的开发计划。
+**项目计划产出工具** - 产出可执行的“分析 + 计划”一体化文档；支持需求不清晰时的澄清讨论，以及在需求明确或已有 `spec-writer` 产物时直接拆解 TDD 实施计划。
 
 **使用场景：**
-- 需求不明确，需要多轮讨论澄清（Brainstorming 模式）
-- 需求明确，直接编写详细实现计划（Writing Plans 模式）
-- 为 project-workflow 准备可执行的计划文档
+- **分析驱动模式**：需求不明确，需要多轮澄清与方案权衡
+- **直写计划模式**：需求明确，或上游已有 `spec-writer` 产出的 Executable Spec（直接承接范围护栏、契约与 `AC → 测试验证矩阵`，**跳过重复需求澄清**）
+- 为 `project-workflow` 准备可追踪状态的计划文档
 
 **触发方式：**
-- "帮我规划 XXX 功能" / "设计 XXX 模块"
-- "我想实现 XXX，但不确定怎么做"
-- "为 XXX 功能编写实现计划"
+- "帮我规划 XXX 功能" / "基于这份 Spec 编写实现计划" / "为 XXX 功能编写实现计划"
 
 **输出：**
-- 📝 docs/plans/001-feature-name.md - 开发计划（包含设计和实施，根据复杂度决定详细程度）
+- 📝 `docs/plans/001-feature-name.md` - 开发计划（包含设计、编排、任务与状态追踪）
 - 🔎 非微小工程任务的 Code Review Graph 影响分析、公共契约和验证矩阵
-
-**工作模式：**
-- **Brainstorming 模式**：需求不明确时，通过多轮对话澄清需求、探索方案、展示设计
-- **Writing Plans 模式**：需求明确时，直接编写详细的 TDD 实现计划
 
 ---
 
-### project-workflow
+#### 6. project-workflow
 
-**文档驱动的项目开发工作流** - 智能判断任务类型，执行已有计划。
+**文档驱动的项目开发工作流** - 智能判断任务类型，按计划分步执行开发与验证。
 
 **前置条件：**
-- 项目应该已有 docs/ 文档结构（PRD、SAD 等）
-- 如果是新项目，建议先使用 **project-docs-setup** skill 创建完整文档
-- 如果需要制定计划，建议使用 **project-planning** skill
+- 项目已有 `docs/` 文档结构（PRD、SAD 等）或对应计划文件
+- 新项目建议先使用 `project-docs-setup`，需要制定计划时使用 `project-planning`
 
 **功能特性：**
 - ✅ 执行指定的开发计划（如 "执行 plan 001"）
-- ✅ TDD 驱动开发流程
+- ✅ TDD 驱动开发流程（RED → GREEN → REFACTOR）
 - ✅ 自动代码质量检查（使用通用型 agent）
 - ✅ Code Review Graph 实施前复核、修改后影响检查与失败降级
 - ✅ 控制命令输出长度，并以简短摘要完成交付
-- ✅ 自动更新项目文档
+- ✅ 自动更新项目文档与计划状态
 
 **触发方式：**
-- "执行 plan 001" / "继续 001-user-authentication"
-- "开始开发" / "执行计划" / "继续上次的任务"
+- "执行 plan 001" / "继续 001-user-authentication" / "执行计划"
 
 ---
 
-## 推荐工作流
+### 三、性能与压测标准四件套
 
-```
-1. 项目启动
-   ↓
-2. 使用 project-docs-setup 创建完整文档
-   ├─ 模式 A：新项目文档创建（从需求到文档）
-   │   ├─ 多轮对话了解需求
-   │   ├─ 产品经理式的分析和建议
-   │   └─ 生成 PRD、SAD、开发指南等
-   │
-   └─ 模式 B：代码回补文档（从代码到文档）
-       ├─ 分析现有代码库
-       ├─ 提取架构和功能信息
-       └─ 生成完整文档体系
-   ↓
-3. 使用 project-refine 收敛模糊想法
-   ├─ 明确问题、用户、成功标准、约束
-   ├─ 标注外部事实缺口
-   └─ 输出可验证规格
-   ↓
-4. 使用 project-planning 制定开发计划
-   ├─ Brainstorming 模式：需求不明确时
-   │   ├─ 多轮对话澄清需求
-   │   ├─ 探索多种方案
-   │   └─ 产出设计和实施计划
-   │
-   └─ Writing Plans 模式：需求明确时
-       └─ 直接编写详细的 TDD 实现计划
-   ↓
-5. 使用 project-workflow 执行开发
-   ├─ 执行已有计划："执行 plan 001"
-   ├─ TDD 驱动开发
-   ├─ 自动代码审查
-   └─ 更新项目文档
-   ↓
-6. 持续迭代
-   └─ 文档和代码保持同步
+面向所有 API / BFF / 后端服务专案，提供从**规划接入 → 工程审查 → 报告与基线 → 失败与回退诊断**的标准化压测闭环。
+
+#### 7. perf-test-planning
+
+**压测规划与专案接入** - 按「要回答的问题 → 测试情境 → 负载模型 → 压测工具」固定顺序选型，核对六维数据矩阵、有效采样计算与安全前置，产出压测计划、接入信息卡与每档 `meta.yaml` 初稿。
+
+**使用场景：**
+- 新专案首次接入压测体系
+- 制定 `smoke / load / stress / soak / spike / baseline` 压测计划、估算并发用户数或 RPS
+- 选择 Locust / k6 / JMeter / hey / wrk 并生成兼容 `loadreport.py` 的执行命令模板
+
+---
+
+#### 8. perf-test-review
+
+**压测工程与脚本审查** - 在正式施压或合并 MR/PR 前审查压测方案、脚本代码与配置文件，校验负载模型是否混用、接口契约是否完整（严禁删字段绕过）、会话/账号隔离、耗时口径与日志安全脱敏。
+
+**使用场景：**
+- 新增或修改压测场景脚本，评审压测相关 MR/PR
+- 正式施压前检查是否会测偏、污染测试数据或掩盖真实缺陷
+
+---
+
+#### 9. perf-test-report
+
+**标准压测报告产制与基线登记** - 使用内置 [loadreport.py](./perf-test-report/scripts/loadreport.py) 将任意工具（Locust / k6 / JMeter / 通用 CSV）原始产物转为统一的单档离线 `report.html` 与 `summary.json`，执行五级判定（`INVALID / OBSERVE / FAIL / CONDITIONAL / PASS`）、撰写合规结论并维护性能基线状态机（`unestablished / preliminary / verified / needs_retest`）。
+
+**使用场景：**
+- 压测完成后统一汇总关键指标与出报告
+- 接入 CI 性能门禁（退出码 `0` / `2`）或登记版本性能基线
+
+---
+
+#### 10. perf-test-triage
+
+**压测失败分析与性能回退诊断** - 按固定 7 步判读报告，区分实验无效 / 契约缺陷 / 压测端瓶颈 / 认证抖动 / 服务端容量信号，按三窗口对比法关联同时间窗服务端观测（GCP / K8s / Grafana / PubSub / 日志）并输出脱敏缺陷提单证据。
+
+**使用场景：**
+- 压测出现 HTTP 503/504/超时、GraphQL `errors` 或业务码失败
+- 排查版本性能回退的真实原因，整理标准化缺陷单证据
+
+---
+
+## 四段闭环工作流
+
+10 个核心 Skills 构成从**文档与立项 → 需求与规格 → 计划与实现 → 压测与诊断**的四段闭环工作流：
+
+```text
+阶段一：文档与立项（Docs & Epic）
+  project-docs-setup（建文档/回补） / epic-writer（愿景・影响地图・MVP 切片）
+        ↓
+阶段二：需求与可执行规格（Story & Spec）
+  user-story-writer（3C/INVEST/编号 AC/DoR） → spec-writer（数据/接口契约・状态矩阵・AC 测试映射）
+        ↓
+阶段三：规划与研发执行（Plan & Implement）
+  project-planning（有 Spec 时直写 TDD 计划） → project-workflow（TDD 实施・图谱门禁・文档同步）
+        ↓
+阶段四：压测验证与诊断闭环（Perf & Triage）
+  perf-test-planning → perf-test-review → 施压执行 → perf-test-report →（异常/回退时）perf-test-triage
+        └───────────────────────────────────────── 缺陷与容量结论反馈至下一轮需求/修复 ──┘
 ```
 
-**四个 skill 的关系：**
-- **project-docs-setup**: 文档创建（产品经理角色）→ 创建项目文档体系
-- **project-refine**: 想法收敛（规格定义角色）→ 将模糊想法压缩成可验证规格
-- **project-planning**: 计划制定（架构师角色）→ 制定功能开发计划
-- **project-workflow**: 开发执行（工程师角色）→ 执行计划并更新文档
+**常用子链路：**
+- **文档与研发链路**：`project-docs-setup → project-planning → project-workflow`
+- **敏捷需求到交付链路**：`epic-writer → user-story-writer → spec-writer → project-planning → project-workflow`
+- **全生命周期压测链路**：`perf-test-planning → perf-test-review → 执行工具 → perf-test-report → perf-test-triage`
 
-**建议流程：**
-```
-# 研发文档与执行流
-project-docs-setup → project-refine → project-planning → project-workflow
-
-# 敏捷需求到工程规格流（人机双读，可独立使用也可接续 project-planning）
-epic-writer → user-story-writer → spec-writer → project-planning → project-workflow
-```
+---
 
 ## Code Review Graph 集成
 
 非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更会启用 `code-review-graph`。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
 
 **能力分工：**
-
 - CLI 是基础路径，负责仓库注册检查、图谱状态、更新和修改后 `detect-changes`。
 - MCP 是优先增强路径，实际暴露且调用成功时用于 impact-radius、affected-flow、minimal-context 和 review-context；常见工具名为 `get_impact_radius_tool`、`get_affected_flows_tool`、`get_minimal_context_tool` 和 `get_review_context_tool`，以当前环境实际暴露名称为准。
 - MCP 仅有配置但未暴露、调用失败，或图谱为空/陈旧且无法刷新时，只记录一次限制并立即降级到 `rg`、真实 diff、测试、包边界、schema、配置和仓库 harness。
@@ -236,25 +220,30 @@ uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief
 
 `.code-review-graph/` 是本地派生数据，不应提交到版本库。
 
+---
+
 ## 安装方法
 
 ### 从 GitHub 安装
 
 ```bash
-# 安装全部 skills（推荐）
-npx skills add https://github.com/zhucl1006/skills --skill epic-writer --skill user-story-writer --skill spec-writer --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
+# 安装全部 10 个核心 skills（推荐）
+npx skills add https://github.com/zhucl1006/skills \
+  --skill epic-writer --skill user-story-writer --skill spec-writer \
+  --skill project-docs-setup --skill project-planning --skill project-workflow \
+  --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
 
-# 仅安装敏捷需求与规格三件套
+# 按套组安装：敏捷需求与规格三件套
 npx skills add https://github.com/zhucl1006/skills --skill epic-writer --skill user-story-writer --skill spec-writer
 
-# 或单独安装
-npx skills add https://github.com/zhucl1006/skills --skill epic-writer
-npx skills add https://github.com/zhucl1006/skills --skill user-story-writer
+# 按套组安装：项目文档与研发执行三件套
+npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup --skill project-planning --skill project-workflow
+
+# 按套组安装：性能与压测标准四件套
+npx skills add https://github.com/zhucl1006/skills --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
+
+# 或单独安装任意 skill
 npx skills add https://github.com/zhucl1006/skills --skill spec-writer
-npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup
-npx skills add https://github.com/zhucl1006/skills --skill project-refine
-npx skills add https://github.com/zhucl1006/skills --skill project-planning
-npx skills add https://github.com/zhucl1006/skills --skill project-workflow
 ```
 
 ### 本地安装
@@ -262,171 +251,162 @@ npx skills add https://github.com/zhucl1006/skills --skill project-workflow
 ```bash
 cd /path/to/this/repo
 
-# 安装全部 skills
-npx skills add . --skill epic-writer --skill user-story-writer --skill spec-writer --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
+# 安装全部 10 个 skills
+npx skills add . \
+  --skill epic-writer --skill user-story-writer --skill spec-writer \
+  --skill project-docs-setup --skill project-planning --skill project-workflow \
+  --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
 ```
+
+### 压测报告工具依赖（`perf-test-report`）
+
+- Python 3.10+（仅使用标准库）
+- 当 `meta` 使用 YAML 格式时需安装 `PyYAML`（`pip install pyyaml`）；使用 JSON 格式（`meta.json`）无需额外依赖
+
+```bash
+# 探测原始产物中的请求名称
+python3 perf-test-report/scripts/loadreport.py --format locust-html --input run.html --list-requests
+
+# 生成标准报告与 summary.json（退出码：0=PASS/CONDITIONAL/OBSERVE，2=FAIL/INVALID）
+python3 perf-test-report/scripts/loadreport.py \
+  --format locust-html \
+  --input run.html \
+  --meta meta.yaml \
+  --out reports/<场景>/<类型>/<YYYYMMDD-HHmm>
+```
+
+---
 
 ## 使用方法
 
-### 新项目启动
+### 新项目 / 敏捷需求到执行
 
 ```bash
-# 1. 首先创建项目文档
+# 1. 创建或回补项目文档
 /project-docs-setup
-# 或直接说："创建项目文档"
-# 或描述你的项目："帮我创建一个在线教育平台的文档"
 
-# 2. 如果想法仍然模糊，先收敛成可验证规格
-/project-refine
-# 或说："帮我收敛这个想法"
+# 2. 规划 Epic、编写 User Story 与工程可执行 Spec
+/epic-writer
+/user-story-writer
+/spec-writer
 
-# 3. 制定功能开发计划
+# 3. 制定开发计划（有 Spec 时直接走直写计划模式）
 /project-planning
-# 或说："帮我规划用户认证功能"
-# 或说："为 XXX 功能编写实现计划"
 
 # 4. 执行开发任务
 /project-workflow
 # 或说："执行 plan 001"
 ```
 
-### 现有项目
+### 性能压测闭环
 
 ```bash
-# 如果缺少文档，先补充文档
-/project-docs-setup
-# 可以选择"根据代码生成文档"模式
+# 1. 规划与专案接入（产出计划 + meta.yaml 初稿）
+/perf-test-planning
 
-# 如果已有文档但需求仍模糊，先收敛规格
-/project-refine
+# 2. 压测脚本与 MR 工程审查
+/perf-test-review
 
-# 规格清晰后，制定计划
-/project-planning
+# 3. 生成标准报告与五级判定
+/perf-test-report
 
-# 如果已有计划，直接执行
-/project-workflow
+# 4. 异常与性能回退 7 步诊断
+/perf-test-triage
 ```
 
-### 显式调用
-
-在 Claude Code 中，当触发场景匹配时，系统会自动激活相应的 skill。你也可以显式调用：
-
-```bash
-# 创建文档
-/project-docs-setup
-
-# 收敛想法
-/project-refine
-
-# 制定计划
-/project-planning
-
-# 执行开发
-/project-workflow
-```
+---
 
 ## 目录结构
 
-```
+```text
 skills/
-├── README.md                              # 本文件
-├── package.json                           # npm 包配置
-├── .gitignore                             # Git 忽略文件
-├── epic-writer/                           # Epic 规划与立项 skill（维度 1–6）
-│   ├── SKILL.md                           # Skill 主文件
-│   ├── agents/openai.yaml                 # 客户端元数据
-│   └── references/                        # Epic 模板与探索工具速查
-├── user-story-writer/                     # 用户故事与 Jira 下达 skill（维度 7–9 + DoR）
-│   ├── SKILL.md                           # Skill 主文件
-│   ├── agents/openai.yaml                 # 客户端元数据
-│   └── references/                        # Story 模板、AC/GWT、Jira ADF 与执行规范
-├── spec-writer/                           # 工程可执行规格 skill（Story → Executable Spec）
-│   ├── SKILL.md                           # Skill 主文件
-│   ├── agents/openai.yaml                 # 客户端元数据
-│   └── references/                        # Executable Spec 模板
-├── project-docs-setup/                    # 项目文档创建 skill
-│   ├── SKILL.md                          # Skill 主文件
-│   └── docs-templates/                   # 文档模板
-│       ├── README-template.md            # 文档索引模板
-│       ├── PRD-template.md               # 产品需求文档模板
-│       ├── SAD-template.md               # 架构设计文档模板
-│       ├── AI-DEVELOPMENT-GUIDE-template.md  # 开发指南模板
-│       └── module-template.md            # 模块文档模板
-├── project-refine/                        # 项目想法收敛 skill
-│   └── SKILL.md                          # Skill 主文件
-├── project-planning/                      # 项目计划制定 skill
-│   ├── SKILL.md                          # Skill 主文件
-│   └── plan-templates/                   # 计划模板
-│       └── combined-plan-template.md     # 综合计划模板
-└── project-workflow/                      # 项目开发工作流 skill
-    └── SKILL.md                          # Skill 主文件
+├── README.md                                  # 本文件
+├── package.json                               # npm 包配置
+├── .gitignore                                 # Git 忽略文件
+├── docs/
+│   └── plans/                                 # 历史演进计划记录
+├── epic-writer/                               # 1. Epic 规划与立项 skill
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── references/
+│       ├── discovery-tools.md
+│       └── epic-template.md
+├── user-story-writer/                         # 2. 用户故事与 Jira 下达 skill
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── references/
+│       ├── acceptance-criteria.md
+│       ├── jira-adf.md
+│       ├── jira-execution.md
+│       └── story-patterns.md
+├── spec-writer/                               # 3. 工程可执行规格 skill
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── references/
+│       └── spec-template.md
+├── project-docs-setup/                        # 4. 项目文档创建与回补 skill
+│   ├── SKILL.md
+│   └── docs-templates/
+│       ├── AI-DEVELOPMENT-GUIDE-template.md
+│       ├── PRD-template.md
+│       ├── README-template.md
+│       ├── SAD-template.md
+│       └── module-template.md
+├── project-planning/                          # 5. 项目分析与开发计划 skill
+│   ├── SKILL.md
+│   └── plan-templates/
+│       └── combined-plan-template.md
+├── project-workflow/                          # 6. 文档驱动研发执行 skill
+│   └── SKILL.md
+├── perf-test-planning/                        # 7. 压测规划与专案接入 skill
+│   ├── SKILL.md
+│   ├── references/
+│   │   ├── data-matrix-and-onboarding.md
+│   │   └── load-models-and-tools.md
+│   └── resources/
+│       └── onboarding-card.template.md
+├── perf-test-review/                          # 8. 压测工程与脚本审查 skill
+│   ├── SKILL.md
+│   └── references/
+│       ├── contract-and-session-rules.md
+│       └── observability-and-security.md
+├── perf-test-report/                          # 9. 标准压测报告与基线登记 skill
+│   ├── SKILL.md
+│   ├── references/
+│   │   ├── baseline-lifecycle.md
+│   │   └── metrics-and-verdict-spec.md
+│   ├── resources/
+│   │   ├── baseline-registry.template.json
+│   │   └── meta.template.yaml
+│   └── scripts/
+│       └── loadreport.py
+└── perf-test-triage/                          # 10. 压测失败与回退诊断 skill
+    ├── SKILL.md
+    └── references/
+        ├── bug-report-evidence.template.md
+        ├── failure-classification-and-tracing.md
+        └── server-observability-guide.md
 ```
+
+---
 
 ## 核心特性
 
-### 📋 完整的文档体系
-- 产品需求文档（PRD）
-- 软件架构设计（SAD）
-- AI 开发指南
-- 模块文档
-- API 和数据库设计文档
+### 📋 完整的文档与规格体系
+- 产品需求文档（PRD）、软件架构设计（SAD）、AI 开发指南与模块文档
+- 人机双读 Epic Brief、用户故事（`AC-01..N` / DoR）与 Executable Spec（数据/接口契约 + AC 验证矩阵）
 
 ### 🤖 智能开发工作流
-- 四阶段工作流：文档创建 → 想法收敛 → 计划制定 → 开发执行
-- 自动识别任务类型和需求清晰度
-- TDD 驱动开发
-- 自动代码质量检查和优化
+- 四段闭环工作流：文档立项 → 故事与规格 → 计划与实施 → 压测与诊断
+- 已有 Executable Spec 时，`project-planning` 自动走直写计划路径，避免重复需求澄清
+- TDD 驱动开发与自动化代码质量审查（BLOCKER/MAJOR/MINOR 分级）
 
-### 💬 产品经理式对话
-- 多轮对话深入了解需求
-- 合理性分析和风险识别
-- 基于最佳实践的专业建议
-- 架构设计和技术选型指导
+### 📊 标准化压测与证据体系
+- **工具无关，口径统一**：覆盖 Locust / k6 / JMeter / hey / wrk，统一由 `loadreport.py` 计算指标
+- **先验有效性，再看数字**：以目标业务请求为主体（禁用 `Aggregated` 替代），严格按五级顺序判定
+- **证据驱动，严守边界**：契约完整保护、同时间窗服务端观测关联、全链路凭据脱敏
 
-### 🧭 想法收敛
-- 将模糊想法压缩成可验证规格
-- 明确问题、用户、成功标准和约束
-- 标注外部事实缺口，避免带着未知条件进入实现
-- 可结合 Brainstorming 发散，但最终回到规格收敛
-
-### 📋 灵活的计划制定
-- Brainstorming 模式：需求不明确时的探索式对话
-- Writing Plans 模式：需求明确时的快速计划编写
-- 支持多种方案对比和权衡分析
-- 详细的 TDD 实施步骤
-
-### ✅ 质量保证
-- 代码审查自动化（BLOCKER/MAJOR/MINOR 分级）
-- 测试驱动开发
-- 文档与代码同步更新
-- 执行记录可追溯
-
-## 文档结构示例
-
-使用这些 skills 后，你的项目会有如下结构：
-
-```
-your-project/
-├── docs/
-│   ├── README.md                          # 文档索引
-│   ├── specs/
-│   │   ├── PRD.md                        # 产品需求文档
-│   │   └── SAD.md                        # 架构设计文档
-│   ├── guides/
-│   │   └── AI-DEVELOPMENT-GUIDE.md       # AI 开发指南
-│   ├── modules/
-│   │   ├── user-module.md                # 用户模块文档
-│   │   └── auth-module.md                # 认证模块文档
-│   ├── plans/
-│   │   ├── 001-user-authentication.md    # 开发计划 001
-│   │   └── 002-payment-integration.md    # 开发计划 002
-│   ├── database/
-│   │   ├── SCHEMA.md                     # 数据库设计
-│   │   └── MIGRATIONS.md                 # 迁移记录
-│   └── api/
-│       └── api-spec.md                   # API 规范
-└── src/                                   # 你的源代码
-```
+---
 
 ## 贡献
 

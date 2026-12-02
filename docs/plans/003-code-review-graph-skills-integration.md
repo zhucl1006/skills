@@ -8,7 +8,7 @@
 **当前状态：** 已完成  
 **负责人：** Codex  
 **目标：** 将 `code-review-graph` 以 CLI 基线、MCP 优先增强、不可用立即降级的方式接入现有四个项目 skill，并把影响分析、风险与验证证据沉淀到计划和执行流程。  
-**架构摘要：** 不新增独立图谱 skill，也不在多个 skill 中复制完整七步规则。`project-planning` 负责修改前的仓库确认、图谱预检和影响分析产出；`project-workflow` 负责实施前复核、修改后 `detect-changes` 与工程门禁；`project-docs-setup` 仅在代码回补模式按需使用图谱；`project-refine` 只标记下游分析要求。  
+**架构摘要：** 不新增独立图谱 skill，也不在多个 skill 中复制完整七步规则。`project-planning` 负责修改前的仓库确认、图谱预检和影响分析产出；`project-workflow` 负责实施前复核、修改后 `detect-changes` 与工程门禁；`project-docs-setup` 仅在代码回补模式按需使用图谱（注：原前置收敛 skill 后续已移除并由需求规格三件套替代）。
 **技术栈：** Markdown Agent Skills、Codex MCP、`uvx code-review-graph` CLI、Git、ripgrep
 
 ---
@@ -32,7 +32,7 @@
 | T01 | 接入 project-planning 与计划模板 | 串行 | - | 无 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | planning 预检与模板影响矩阵检查通过 |
 | T02 | 接入 project-workflow 实施门禁 | 串行 | - | T01 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | 前置复核、detect-changes 与降级规则检查通过 |
 | T03 | 条件增强 project-docs-setup | 串行 | - | T02 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | 模式 B 条件规则检查通过 |
-| T04 | 为 project-refine 增加下游标记 | 串行 | - | T03 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | 下游分析标记检查通过 |
+| T04 | 为前置收敛 skill 增加下游标记（该 skill 后续已归档移除） | 串行 | - | T03 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | 下游分析标记检查通过 |
 | T05 | 更新 README 与派生数据忽略规则 | 串行 | - | T04 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | README 规则检查与 git check-ignore 通过 |
 | T06 | 执行一致性和工作流验证 | 合并门禁 | - | T05 | 已完成 | Codex | 2026-07-17 | 2026-07-17 | 无 | diff、结构、打包、忽略规则和修改后分析已验证 |
 
@@ -77,23 +77,23 @@
 - [x] 修改计划模板，增加图谱证据、影响模块、公共契约、持久化/配置、风险和验证矩阵。
 - [x] 修改 `project-workflow/SKILL.md`，增加实施前复核和修改后检查。
 - [x] 条件增强 `project-docs-setup` 的代码回补模式。
-- [x] 为 `project-refine` 增加需要下游图谱分析的规格标记。
+- [x] 为原前置收敛 skill 增加需要下游图谱分析的规格标记（该 skill 后续已移除）。
 - [x] 更新 README，并确保 `.code-review-graph/` 不可提交。
 
 **范围外（Out of Scope）：**
-- [ ] 不修改 `~/.codex/config.toml`、`hooks.json` 或 MCP 服务配置。
+- [ ] 不修改 `<user-config-dir>/config.toml`、`hooks.json` 或 MCP 服务配置。
 - [ ] 不自动注册、注销或更新其他仓库。
 - [ ] 不引入 CodeGraph 或 Graphify，避免维护重复图谱。
-- [ ] 不同步覆盖 `~/.agents/skills/` 中已安装的副本。
-- [ ] 不修改既有 plan 001/002 的业务内容。
+- [ ] 不同步覆盖 `<skills-install-dir>/` 中已安装的副本。
+- [ ] 不修改既有历史计划的业务内容。
 
 ### 1.2 当前 Code Review Graph 状态
 
 | 检查项 | 当前结果 | 计划处理 |
 |---|---|---|
-| 仓库根目录 | `/Users/zhuchunlei/work/02_mycode/project-skills` | 所有 CLI/MCP 查询必须绑定此路径 |
+| 仓库根目录 | `<repo-root>` | 所有 CLI/MCP 查询必须绑定此路径 |
 | MCP 配置 | 用户配置中存在，但本会话未暴露对应工具 | 实施时先检查实际工具暴露，不能仅凭配置存在判定可用 |
-| CLI | `/Users/zhuchunlei/.local/bin/uvx` 可用 | 文档示例仍使用 `uvx`；运行环境 PATH 异常时允许使用已验证绝对路径 |
+| CLI | `<local-bin>/uvx` 可用 | 文档示例仍使用 `uvx`；运行环境 PATH 异常时允许使用已验证绝对路径 |
 | 仓库注册 | 未注册 | 不阻塞 skill 文档修改；必须向用户提供显式注册命令 |
 | 图谱内容 | 0 nodes / 0 files，不能用于影响判断 | 本计划采用 `rg`、调用链和模板交叉检查降级 |
 | 工作树 | README、plan 002、project-workflow 已有用户修改 | 实施时保留并基于当前内容增量修改 |
@@ -115,7 +115,7 @@ uvx code-review-graph register "$ROOT" --alias "project-skills"
 | `project-planning/plan-templates/combined-plan-template.md` | 高 | 新增 Code Review Graph 证据与验证矩阵 | 改变新计划文档 schema |
 | `project-workflow/SKILL.md` | 高 | 新增实施前/后门禁与降级路径 | 改变已有计划的执行顺序和完成定义 |
 | `project-docs-setup/SKILL.md` | 中 | 仅模式 B 使用图谱收敛代码阅读范围 | 改变代码回补文档的分析入口，不影响新项目模式 |
-| `project-refine/SKILL.md` | 低 | 增加下游影响分析标记 | 不执行图谱，不改变 refine 的规格职责 |
+| 原前置收敛 skill（已移除） | 低 | 增加下游影响分析标记 | 不执行图谱，不改变规格职责 |
 | `README.md` | 中 | 说明图谱能力、边界和安装前置 | 影响用户对 skill 集合的使用预期 |
 | `.gitignore` | 低 | 增加 `.code-review-graph/` | 防止本地派生数据库进入版本控制 |
 
@@ -209,12 +209,12 @@ uvx code-review-graph register "$ROOT" --alias "project-skills"
 | 允许修改 | `project-planning/plan-templates/combined-plan-template.md` | T01 | 图谱证据和验证矩阵字段 |
 | 允许修改 | `project-workflow/SKILL.md` | T02 | 保留现有用户修改，增量接入门禁 |
 | 允许修改 | `project-docs-setup/SKILL.md` | T03 | 仅模式 B 相关章节 |
-| 允许修改 | `project-refine/SKILL.md` | T04 | 仅增加下游分析标记 |
+| 允许修改 | 原前置收敛 skill（已移除） | T04 | 仅增加下游分析标记 |
 | 允许修改 | `README.md`、`.gitignore` | T05 | 使用说明和派生数据忽略 |
 | 允许修改 | `docs/plans/003-code-review-graph-skills-integration.md` | 全部 | 状态和执行记录 |
-| 只读参考 | `~/.agents/skills/engineer-professional-workflow/SKILL.md` | 全部 | 全局策略参考，不在本计划修改 |
-| 禁止修改 | `~/.codex/config.toml`、`~/.codex/hooks.json` | 全部 | MCP 配置不在本计划范围 |
-| 禁止修改 | `docs/plans/001-*`、`docs/plans/002-*` | 全部 | 保留既有计划和用户修改 |
+| 只读参考 | 外部全局工程工作流规范（可选参考） | 全部 | 全局策略参考，不在本计划修改 |
+| 禁止修改 | `<user-config-dir>/config.toml`、`<user-config-dir>/hooks.json` | 全部 | MCP 配置不在本计划范围 |
+| 禁止修改 | 历史计划文件 | 全部 | 保留既有计划和用户修改 |
 
 ### 2.2 任务明细
 
@@ -287,7 +287,7 @@ rg -n -C 4 "Code Review Graph|code-review-graph|模式 B|代码回补" \
   "project-docs-setup/SKILL.md"
 ```
 
-### T04 为 project-refine 增加下游标记
+### T04 为前置收敛 skill 增加下游标记（历史记录，对应 skill 后续已移除）
 
 **状态：** 已完成  
 **负责人：** Codex  
@@ -296,14 +296,11 @@ rg -n -C 4 "Code Review Graph|code-review-graph|模式 B|代码回补" \
 **依赖任务：** T03
 
 **任务目标：**
-- refine 不执行仓库注册、更新或图谱查询。
+- refine 阶段不执行仓库注册、更新或图谱查询。
 - 若规格涉及现有公共契约、跨模块流程、数据模型或重要 UI 流程，在产出中标记 planning 必须执行图谱影响分析。
 
-**验证命令：**
-```bash
-rg -n "公共契约|跨模块|数据模型|code-review-graph|project-planning" \
-  "project-refine/SKILL.md"
-```
+**验证说明：**
+- 历史目标文件已随架构演进移除，原对应验证命令已归档失效（不转嫁至 `spec-writer/SKILL.md`）。
 
 ### T05 更新 README 与派生数据忽略规则
 
@@ -379,7 +376,7 @@ git status --short
 ### 3.2 剩余决策
 
 - 当前仓库未注册。实施本计划不强制注册；如用户希望用真实图谱验证本仓库，可先执行计划中给出的显式注册命令。
-- 本计划不自动同步到 `~/.agents/skills/`；仓库版本验收后再由用户决定是否安装或同步。
+- 本计划不自动同步到 `<skills-install-dir>/`；仓库版本验收后再由用户决定是否安装或同步。
 
 ---
 

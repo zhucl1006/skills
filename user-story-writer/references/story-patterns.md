@@ -5,7 +5,7 @@
 ```md
 ### 标题：<业务动作 + 对象>
 
-- **归属 Epic**：<AL-xxx / 独立 Story>
+- **归属 Epic**：`<PROJECT_KEY>-xxx` / 独立 Story
 - **优先级（MoSCoW）**：Must / Should / Could
 
 #### 背景与价值（Why）

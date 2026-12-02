@@ -39,11 +39,12 @@ description: Use when 需要把一个功能从模糊想法推进到可执行开�
 - 每轮给出 2-3 个方案（含推荐与权衡）
 - 分段确认后再进入任务拆解
 
-### 模式 B：直写计划（需求清晰）
+### 模式 B：直写计划（需求清晰 / 已有 Executable Spec）
 
-触发信号：目标、范围、验收标准、技术约束都已明确。
+触发信号：目标、范围、验收标准、技术约束都已明确，或上游已产出 `spec-writer` 规格（Executable Spec / `docs/specs/*-spec.md`）。
 
 执行方式：
+- 若已有 `spec-writer` 产物，直接承接其中的 In/Out of Scope 护栏、数据/接口契约、状态矩阵与 `AC → 测试验证矩阵`，**跳过重复的需求澄清问答**，直接进入影响分析与实施任务拆解
 - 快速复述需求并确认边界
 - 直接输出分析结论与实施计划
 
@@ -52,7 +53,7 @@ description: Use when 需要把一个功能从模糊想法推进到可执行开�
 ### Step 0：读取上下文
 
 - 读取 `docs/README.md`
-- 读取相关规范（如存在）：`docs/specs/PRD.md`、`docs/specs/SAD.md`
+- 读取相关规范（如存在）：`docs/specs/*-spec.md`（`spec-writer` 产物）、`docs/specs/PRD.md`、`docs/specs/SAD.md`
 - 读取相关模块文档（如存在）：`docs/modules/*.md`
 - 检查既有计划：`docs/plans/`
 
@@ -80,7 +81,7 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
 
 ### Step 1：需求澄清与边界确认
 
-至少明确以下内容：
+若上游已提供 `spec-writer` 产出的 Executable Spec 且无未决阻塞项（Open Questions），直接复用其已确认的业务目标、范围边界、AC 与工程约束，**避免重复提问**，快速确认后直接进入 Step 2。否则，至少明确以下内容：
 - 业务目标（为什么做）
 - 范围内 / 范围外（做什么 / 不做什么）
 - 成功标准（如何判定完成）
@@ -170,6 +171,9 @@ subagent 编排规则：
 ## 与其他技能关系
 
 - `project-docs-setup`：先补齐项目文档，再做计划。
+- `spec-writer`：若已有 `spec-writer` 产出的 Executable Spec，本技能优先走「模式 B：直写计划」，直接将契约与 `AC → 测试验证矩阵` 拆解为 TDD 任务，不重复澄清上游需求。
 - `project-workflow`：按本技能产出的计划执行开发。
 
-建议链路：`project-docs-setup → project-planning → project-workflow`。
+建议链路：
+- 文档研发流：`project-docs-setup → project-planning → project-workflow`
+- 需求到执行流：`epic-writer → user-story-writer → spec-writer → project-planning → project-workflow`
