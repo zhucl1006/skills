@@ -1,0 +1,4 @@
+interface:
+  display_name: "用户故事生成专家"
+  short_description: "通过结构化澄清、编号化 GWT 验收标准与 DoR 门禁编写人机双读用户故事并落地 Jira"
+  default_prompt: "使用 $user-story-writer 帮我把需求整理成人机双读的用户故事并检查 DoR。"
