@@ -81,7 +81,7 @@
 **范围外（Out of Scope）：**
 - [x] 不实现自动 token 计数脚本。
 - [x] 不修改 `project-planning` 模板，除非执行中发现必须同步。
-- [x] 不改动 `project-docs-setup`、`project-refine` 或 `project-planning` 的核心逻辑。
+- [x] 不改动 `project-docs-setup` 或 `project-planning` 的核心逻辑。
 - [x] 不新增 npm 依赖、测试框架或安装流程。
 - [x] 不执行 `git commit`、`git push`、创建分支或发布操作。
 
@@ -147,7 +147,7 @@
 ### 1.7 待确认问题
 
 - Q1：上下文胶囊默认是否采用独立文件 `docs/plans/<plan-id>.context.md`？已采用独立文件作为推荐路径。
-- Q2：是否需要同步更新已安装副本 `/Users/zhuchunlei/.agents/skills/project-workflow/SKILL.md`？本次只改仓库源文件，未同步已安装副本。
+- Q2：是否需要同步更新本地已安装副本 `<skills-install-dir>/project-workflow/SKILL.md`？本次只改仓库源文件，未同步已安装副本。
 
 ---
 
@@ -201,7 +201,6 @@
 | 允许修改 | `docs/plans/002-project-workflow-context-compression.md` | 全部 | 计划状态与执行记录 |
 | 只读参考 | `project-planning/SKILL.md` | 全部 | 对齐计划执行契约 |
 | 只读参考 | `project-planning/plan-templates/combined-plan-template.md` | 全部 | 对齐计划结构 |
-| 只读参考 | `project-refine/SKILL.md` | 全部 | 保持 skill 边界一致 |
 | 禁止修改 | `project-docs-setup/**` | 全部 | 超出本计划范围 |
 | 禁止修改 | `package.json` | 全部 | 不新增依赖或脚本 |
 | 禁止修改 | `.git/**` | 全部 | 不做 Git 元数据操作 |
