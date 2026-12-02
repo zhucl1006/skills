@@ -65,7 +65,7 @@ description: 通过结构化对话澄清需求、编写“人机双读”高质�
 ```md
 ### 标题：<业务动作 + 对象，适合直接做 Jira Summary>
 
-- **归属 Epic**：<<PROJECT_KEY>-xxx / 待关联 / 独立 Story>
+- **归属 Epic**：`<PROJECT_KEY>-xxx` / 待关联 / 独立 Story
 - **优先级（MoSCoW）**：Must / Should / Could
 
 #### 背景与价值（Why）

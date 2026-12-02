@@ -3,7 +3,7 @@
 ```markdown
 # Epic: <简洁动词+业务对象，适合直接做 Jira Summary>
 
-> **Epic ID / Jira Key**：待创建（或 <PROJECT_KEY>-xxx）
+> **Epic ID / Jira Key**：待创建（或 `<PROJECT_KEY>-xxx`）
 > **规模模式**：轻量 Epic / 完整立项 Epic
 > **状态**：Draft / Ready for Story Breakdown
 

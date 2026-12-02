@@ -212,7 +212,7 @@ uvx code-review-graph register "$ROOT" --alias "project-skills"
 | 允许修改 | 原前置收敛 skill（已移除） | T04 | 仅增加下游分析标记 |
 | 允许修改 | `README.md`、`.gitignore` | T05 | 使用说明和派生数据忽略 |
 | 允许修改 | `docs/plans/003-code-review-graph-skills-integration.md` | 全部 | 状态和执行记录 |
-| 只读参考 | `<skills-install-dir>/engineer-professional-workflow/SKILL.md` | 全部 | 全局策略参考，不在本计划修改 |
+| 只读参考 | 外部全局工程工作流规范（可选参考） | 全部 | 全局策略参考，不在本计划修改 |
 | 禁止修改 | `<user-config-dir>/config.toml`、`<user-config-dir>/hooks.json` | 全部 | MCP 配置不在本计划范围 |
 | 禁止修改 | 历史计划文件 | 全部 | 保留既有计划和用户修改 |
 
@@ -299,12 +299,8 @@ rg -n -C 4 "Code Review Graph|code-review-graph|模式 B|代码回补" \
 - refine 阶段不执行仓库注册、更新或图谱查询。
 - 若规格涉及现有公共契约、跨模块流程、数据模型或重要 UI 流程，在产出中标记 planning 必须执行图谱影响分析。
 
-**验证命令：**
-```bash
-# 该 skill 后续已移除，此处仅保留历史验收口径说明
-rg -n "公共契约|跨模块|数据模型|code-review-graph|project-planning" \
-  "spec-writer/SKILL.md"
-```
+**验证说明：**
+- 历史目标文件已随架构演进移除，原对应验证命令已归档失效（不转嫁至 `spec-writer/SKILL.md`）。
 
 ### T05 更新 README 与派生数据忽略规则
 
