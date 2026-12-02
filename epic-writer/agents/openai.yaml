@@ -1,0 +1,4 @@
+interface:
+  display_name: "Epic 规划与立项专家"
+  short_description: "用影响地图与故事地图将模糊目标拆解为人机双读 Epic、MVP 切片与候选 Story 清单"
+  default_prompt: "使用 $epic-writer 帮我把这个业务方向整理成标准 Epic 与 MVP 发布切片。"

@@ -10,6 +10,51 @@
 
 ## 可用 Skills
 
+### 敏捷需求与规格三件套（AI 时代人机双读）
+
+#### epic-writer
+
+**Epic 规划与立项专家** - 用敏捷需求前两阶段（产品愿景、用户画像、影响地图、按需精益画布/用户旅程图/用户故事地图）把模糊业务目标拆解为带指标锚定与 MVP 切片的标准 Epic，并输出候选 Story 清单与 Jira Epic 同步支持。
+
+**使用场景：**
+- 启动新产品模块、跨迭代大需求或 0→1 能力
+- 用影响地图（Why-Who-How-What）砍掉伪需求，定义清晰的 Out of Scope 红线
+- 切分 MVP / Release 1 / Release 2 切片，产出可交由 `user-story-writer` 细化的候选 Story 清单
+
+**触发方式：**
+- "帮我规划这个 Epic" / "用影响地图拆一下这个方向" / `$epic-writer`
+
+---
+
+#### user-story-writer
+
+**用户故事生成专家（AI 时代加强版）** - 通过单轮聚焦澄清、3C / INVEST 校验、Out of Scope 红线、编号化 GWT 验收标准（`AC-01..N`）与 DoR 就绪门禁，编写人机双读的高质量用户故事，并在确认后创建/更新 Jira Story（默认项目 `AL`，支持关联上级 Epic）。
+
+**使用场景：**
+- 把模糊需求或 Epic 切片细化为可估算、可测试的用户故事
+- 补齐异常/边界验收标准、拆分过大 Story、执行开工前 DoR 检查
+- 同步创建或更新 Jira Story（支持 ADF 结构）
+
+**触发方式：**
+- "帮我写个用户故事" / "拆一下这个 Story 并补 AC" / `$user-story-writer`
+
+---
+
+#### spec-writer
+
+**工程可执行规格专家** - 承接确认后的 User Story，在不扩大业务范围的前提下转化为人机双读的 **Executable Spec**：补齐数据模型/校验契约、接口定义、状态机与 UI 五态矩阵、异常错误码，以及 `AC-01..N` 到自动化测试的验证矩阵。
+
+**使用场景：**
+- Story 已确认，准备交给 AI Coding Agent 或研发落地，但需要先把接口/状态/测试契约锁死
+- 进入 `project-planning` 之前补齐工程边界与验收映射
+
+**触发方式：**
+- "把这个 Story 转成工程 Spec" / "补一下接口契约和 AC 测试矩阵" / `$spec-writer`
+
+---
+
+### 项目文档与研发执行四件套
+
 ### project-refine
 
 **项目想法收敛工具** - 将模糊想法、功能方向或问题陈述压缩成可验证规格，为后续计划和实现提供可靠输入。
@@ -150,7 +195,11 @@
 
 **建议流程：**
 ```
+# 研发文档与执行流
 project-docs-setup → project-refine → project-planning → project-workflow
+
+# 敏捷需求到工程规格流（人机双读，可独立使用也可接续 project-planning）
+epic-writer → user-story-writer → spec-writer → project-planning → project-workflow
 ```
 
 ## Code Review Graph 集成
@@ -192,10 +241,16 @@ uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief
 ### 从 GitHub 安装
 
 ```bash
-# 安装所有 skills（推荐）
-npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
+# 安装全部 skills（推荐）
+npx skills add https://github.com/zhucl1006/skills --skill epic-writer --skill user-story-writer --skill spec-writer --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
+
+# 仅安装敏捷需求与规格三件套
+npx skills add https://github.com/zhucl1006/skills --skill epic-writer --skill user-story-writer --skill spec-writer
 
 # 或单独安装
+npx skills add https://github.com/zhucl1006/skills --skill epic-writer
+npx skills add https://github.com/zhucl1006/skills --skill user-story-writer
+npx skills add https://github.com/zhucl1006/skills --skill spec-writer
 npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup
 npx skills add https://github.com/zhucl1006/skills --skill project-refine
 npx skills add https://github.com/zhucl1006/skills --skill project-planning
@@ -207,14 +262,8 @@ npx skills add https://github.com/zhucl1006/skills --skill project-workflow
 ```bash
 cd /path/to/this/repo
 
-# 安装所有 skills
-npx skills add . --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
-
-# 或单独安装
-npx skills add . --skill project-docs-setup
-npx skills add . --skill project-refine
-npx skills add . --skill project-planning
-npx skills add . --skill project-workflow
+# 安装全部 skills
+npx skills add . --skill epic-writer --skill user-story-writer --skill spec-writer --skill project-docs-setup --skill project-refine --skill project-planning --skill project-workflow
 ```
 
 ## 使用方法
@@ -283,6 +332,18 @@ skills/
 ├── README.md                              # 本文件
 ├── package.json                           # npm 包配置
 ├── .gitignore                             # Git 忽略文件
+├── epic-writer/                           # Epic 规划与立项 skill（维度 1–6）
+│   ├── SKILL.md                           # Skill 主文件
+│   ├── agents/openai.yaml                 # 客户端元数据
+│   └── references/                        # Epic 模板与探索工具速查
+├── user-story-writer/                     # 用户故事与 Jira 下达 skill（维度 7–9 + DoR）
+│   ├── SKILL.md                           # Skill 主文件
+│   ├── agents/openai.yaml                 # 客户端元数据
+│   └── references/                        # Story 模板、AC/GWT、Jira ADF 与执行规范
+├── spec-writer/                           # 工程可执行规格 skill（Story → Executable Spec）
+│   ├── SKILL.md                           # Skill 主文件
+│   ├── agents/openai.yaml                 # 客户端元数据
+│   └── references/                        # Executable Spec 模板
 ├── project-docs-setup/                    # 项目文档创建 skill
 │   ├── SKILL.md                          # Skill 主文件
 │   └── docs-templates/                   # 文档模板
