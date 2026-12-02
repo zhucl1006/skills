@@ -25,7 +25,7 @@
    - 若目标为数据库，从返回的 `<database>` / `<data-source url="collection://...">` 提取 `data_source_id`、准确字段名、Title 属性名及是否存在 `Files` 类型属性；创建页面时使用 `data_source_id` 作为 `parent`（不使用裸数据库 ID 应对多数据源数据库）。
    - 若目标为普通页面，使用 `page_id` 作为 `parent`（创建子页面）或通过 `notion-update-page` 定向更新。
 3. 若用户未指定目标位置：
-   - 在 `CLARIFYING` 阶段询问目标页面/数据库位置，或显式确认是否以 `creation_mode: "draft"` 创建工作区私人草稿页；
+   - 在 `CLARIFYING` 阶段询问目标页面/数据库位置，或显式确认是否以 `creation_mode: "draft"` 创建工作区私人草稿页（即 `notion_destination = "private_draft_confirmed"`）；
    - 仅在用户明确确认后方可使用 `creation_mode: "draft"`（且不可同时传入 `parent`），创建后在回复中告知页面当前为私人草稿并询问是否需要移动。
 
 ### 1.3 Notion-flavored Markdown 写作约束
@@ -88,17 +88,24 @@
   ```
 - 每张图紧邻下方必须配对一段简明读图路径与文字结论（说明输入起点、主路径、关键分支与边界条件），禁止只贴图不解释。
 
-### 2.4 无 Chrome 或平台不支持 SVG 的兜底路径
+### 2.4 无 Chrome 与平台不支持 SVG 的兜底路径
 
-1. **缺 Chrome / Chromium 时**：
-   - `export-svg.mjs` 会退出报错 `Chrome or Chromium not found; set ARCHIFY_CHROME to its executable`。
-   - 先提示用户确认本机 Chrome/Chromium 可执行文件路径，并通过 `ARCHIFY_CHROME=/path/to/chrome node <archify-skill-dir>/bin/export-svg.mjs ...` 重试。
-2. **目标 Markdown 平台不支持 SVG 时（或 Chrome 导出受阻需栅格图时）**：
-   - 经用户确认后，使用 `visual-check.mjs` 生成受验 PNG 截图或通过浏览器导出静态 PNG 至 `<md-dir>/assets/<diagram-slug>.png`：
+以下两种场景必须严格区分处理，不得混为一谈：
+
+1. **场景一：目标平台不支持 SVG（本机具备可用 Chrome / Chromium）**：
+   - 经用户确认改用栅格图后，调用统一入口 `archify.mjs visual-check`（内部调度 `bin/visual-check.mjs`）：
      ```bash
      node <archify-skill-dir>/bin/archify.mjs visual-check <diagram.html> --out-dir <review-dir> --summary --require-provenance
      ```
-   - 在 `.md` 中改用 `![<图表标题：一句话核心结论>](./assets/<diagram-slug>.png)` 引用，并在交付说明中注明改用 PNG 的原因。
+   - **关键落盘步骤**：`visual-check` 仅会在 `<review-dir>` 下产出 `<diagram-slug>.visual-check.1440x900.light.png`（及暗色/其他视口截图），**不会自动写入 `<md-dir>/assets/<diagram-slug>.png`**。必须人工或脚本将选定视口与主题对应的截图文件复制/重命名为 `<md-dir>/assets/<diagram-slug>.png`（检查不覆盖既有文件）并校验存在后，方可在 `.md` 中引用：
+     ```markdown
+     ![<图表标题：一句话核心结论>](./assets/<diagram-slug>.png)
+     ```
+   - 在交付说明中注明改用 PNG 兜底的原因。
+2. **场景二：本机彻底缺少 Chrome / Chromium**：
+   - `export-svg.mjs` 会退出报错 `Chrome or Chromium not found; set ARCHIFY_CHROME to its executable`。
+   - **严禁在无浏览器环境下盲跑 `visual-check`**（`visual-check` 同样依赖 Chrome/Chromium）。
+   - 保留已通过 `/archify finalize` 校验的 `<diagram>.html` 成品路径，转入 `BLOCKED_WITH_ERROR` 并向用户报告缺失浏览器可执行文件的具体报错，提示设置 `ARCHIFY_CHROME=/path/to/chrome` 后重跑导出命令（或由用户在有浏览器的机器打开 `.html` 导出 PNG）。
 
 ---
 
@@ -109,8 +116,9 @@
 | 异常场景 | 允许动作 | 严禁动作 |
 | --- | --- | --- |
 | `/archify finalize` 失败且 2 轮定向修复后仍未通过 | 转入 `BLOCKED_WITH_ERROR`，汇报失败阶段（`validate`/`deliver`/`check`/`browser-check`）与完整诊断码 | **严禁**回退为裸文本代码块绘图或交付未过门禁的 HTML |
-| Notion MCP 不可用、未授权或目标页面/数据库无写入权限 | 转入 `BLOCKED_WITH_ERROR`，报告缺失的工具权限或目标访问受限详情 | **严禁**把长篇 HTML 源码塞进 Notion 代码块，或擅自写入未授权空间 |
-| Notion `notion-create-file-upload` 或 `POST upload_url` 失败 / 超 20 MiB / 非 `uploaded` 状态 | 转入 `BLOCKED_WITH_ERROR`，报告具体 HTTP 状态码、文件体积与错误原因 | **严禁**写入失效的 `file-upload://` 引用或把 HTML 文本贴入正文 |
+| Notion MCP 不可用、未授权或目标页面/数据库无写入权限 | 保留本地 Markdown 与 `.html` 草稿路径并转入 `BLOCKED_WITH_ERROR`，汇报缺失权限详情，建议补齐权限或切换模式 B（本地 Markdown 归档） | **严禁**把长篇 HTML 源码塞进 Notion 代码块，或擅自写入未授权空间 |
+| Notion `notion-create-file-upload` 或 `POST upload_url` 失败 / 超 20 MiB / 非 `uploaded` 状态 | 保留已通过门禁的本地 `.html` 成品路径与已撰正文草稿，转入 `BLOCKED_WITH_ERROR` 汇报具体 HTTP 状态码与体积问题，建议切换模式 B | **严禁**写入失效的 `file-upload://` 引用或把 HTML 文本贴入正文 |
 | `export-svg.mjs` 目标 `.svg` 已存在 | 暂停导出，询问用户确认覆盖或更换 `<diagram-slug>` | **严禁**未经确认删除或覆盖既有用户图片 |
-| `export-svg.mjs` 缺少 Chrome/Chromium | 报错并引导设置 `ARCHIFY_CHROME`，或在用户确认后走 PNG 导出兜底 | **严禁**静默删除图表或回退为裸文本代码块绘图 |
+| 本机彻底缺少 Chrome / Chromium | 保留已通过门禁的 `.html` 成品路径，转入 `BLOCKED_WITH_ERROR` 报错并引导设置 `ARCHIFY_CHROME=/path/to/chrome` 重跑 | **严禁**在无浏览器环境盲跑 `visual-check`、静默删图或回退文本块绘图 |
+| 目标平台不支持 SVG（本机具备 Chrome） | 经用户确认后执行 `archify.mjs visual-check`，将 `<review-dir>` 生成的 PNG 复制至 `<md-dir>/assets/<diagram-slug>.png` 后改用 PNG 引用并注明原因 | **严禁**留下指向无效或不被渲染 `.svg` 的死链，或未复制截图即直接引用不存在的 `.png` 路径 |
 | 仓库源码存在外部黑盒（如私有协议未在当前仓库） | 将缺失事实写入 `Known Gaps / Assumptions` 并继续交付已验证部分 | **严禁**虚构端点、字段、错误码或架构依赖 |
