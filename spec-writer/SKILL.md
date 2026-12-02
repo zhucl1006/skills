@@ -19,10 +19,10 @@ description: 将确认后的 User Story（或清晰业务需求）转化为“�
 - 进入 `project-planning` 之前，希望先把“工程契约”锁死，避免边写代码边猜接口和边界
 
 不适用：
-- 方向和目标本身还模糊、缺少问题定义 → 先用 `epic-writer` 或 `project-refine`
+- 方向和目标本身还模糊、缺少问题定义 → 先用 `epic-writer` 明确目标与切片，或用 `user-story-writer` 收敛单条需求
 - 还在写业务层面的用户故事与 Jira 卡片 → 先用 `user-story-writer`
 - 需要拆解具体开发任务步骤与文件修改清单 → 下一步交给 `project-planning`
-- 需要修改公司 `team-*` 流程状态 → 使用对应的公司技能，本技能不干涉 `team-*`
+- 需要修改外部项目管理看板或流程状态流转 → 本技能仅负责生成工程规格，不干涉流程状态变更
 
 ## Core Workflow
 

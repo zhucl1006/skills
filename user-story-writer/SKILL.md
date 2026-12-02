@@ -1,6 +1,6 @@
 ---
 name: user-story-writer
-description: 通过结构化对话澄清需求、编写“人机双读”高质量用户故事（3C / INVEST / Out of Scope / 编号化 GWT 验收标准 / DoR 就绪门禁），并在确认后创建或更新 Jira Story（可关联上级 Epic）。Use when turning vague product ideas or Epic slices into concise, testable user stories, refining acceptance criteria, splitting oversized stories, checking Definition of Ready (DoR), preparing story cards for backlog grooming or AI coding agents, or creating/updating Jira Story issues for project AL.
+description: 通过结构化对话澄清需求、编写“人机双读”高质量用户故事（3C / INVEST / Out of Scope / 编号化 GWT 验收标准 / DoR 就绪门禁），并在确认后创建或更新 Jira Story（可关联上级 Epic）。Use when turning vague product ideas or Epic slices into concise, testable user stories, refining acceptance criteria, splitting oversized stories, checking Definition of Ready (DoR), preparing story cards for backlog grooming or AI coding agents, or creating/updating Jira Story issues for a specified project.
 ---
 
 # User Story Writer
@@ -15,7 +15,7 @@ description: 通过结构化对话澄清需求、编写“人机双读”高质�
 
 - **上游输入**：可以直接承接零散想法，或承接 `epic-writer` 产出的 Epic Brief / 候选 Story 切片（保留上级 Epic Key 与 MVP 优先级）。
 - **下游输出**：
-  - 确认后通过 Jira MCP 创建/更新 Story（默认项目 `AL`，可关联 Epic）；
+  - 确认后通过 Jira MCP 创建/更新 Story（使用用户指定的项目 Key，如 `<PROJECT_KEY>`，可关联 Epic）；
   - 若需要进一步落到工程契约（接口 Schema、状态机、错误码、测试映射）再交给 Coding Agent 开发，提示用户调用 `spec-writer`。
 
 ## Core Workflow
@@ -65,7 +65,7 @@ description: 通过结构化对话澄清需求、编写“人机双读”高质�
 ```md
 ### 标题：<业务动作 + 对象，适合直接做 Jira Summary>
 
-- **归属 Epic**：<AL-xxx / 待关联 / 独立 Story>
+- **归属 Epic**：<<PROJECT_KEY>-xxx / 待关联 / 独立 Story>
 - **优先级（MoSCoW）**：Must / Should / Could
 
 #### 背景与价值（Why）
@@ -118,7 +118,7 @@ description: 通过结构化对话澄清需求、编写“人机双读”高质�
 ### 6. Offer Jira & Next-Step Action
 
 仅在用户确认故事内容后，提供两项可选下一步：
-1. **同步 Jira**：创建或更新 `AL` 项目 Story（若提供了 Epic Key，顺带通过 `jira_link_to_epic` 建立关联）。
+1. **同步 Jira**：创建或更新目标项目（`<PROJECT_KEY>`）Story（若提供了 Epic Key，顺带通过 `jira_link_to_epic` 建立关联）。
 2. **进入工程规格**：若准备交给 AI 编程助手或研发直接落地，提示可使用 `spec-writer` 将本 Story 转化为含数据/接口/状态机与测试映射的工程可执行 Spec。
 
 ## Story Rules
@@ -158,7 +158,7 @@ description: 通过结构化对话澄清需求、编写“人机双读”高质�
 
 ## Jira Integration
 
-项目 Key 默认固定为 `AL`（除非用户明确指定其他项目）。
+项目 Key 使用用户指定值（占位符 `<PROJECT_KEY>`）；若未指定，在同步 Jira 前先向用户确认。
 创建 Issue 时使用 `Story` 类型，除非用户明确要求其他类型。
 默认优先使用 Jira MCP 工具执行，而不是只停留在文案草稿。
 

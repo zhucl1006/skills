@@ -3,8 +3,8 @@
 ```markdown
 # Spec: <功能名称>
 
-> **上游 Story**：<AL-xxx 或 Story 标题>
-> **归属 Epic**：<AL-xxx / 无>
+> **上游 Story**：<<PROJECT_KEY>-xxx 或 Story 标题>
+> **归属 Epic**：<<PROJECT_KEY>-xxx / 无>
 > **状态**：Draft / Approved for Implementation
 
 ## 1. 目标与范围红线

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "project": "<专案名称>",
+  "updated_at": "YYYY-MM-DD",
+  "scenarios": [
+    {
+      "scenario_id": "<场景唯一标识，如 get_order_list>",
+      "business_goal": "<一句话用户动作与目标>",
+      "target_request": "<与工具输出完全一致的目标请求名>",
+      "required_requests": [],
+      "status": "unestablished",
+      "status_reason": "尚未完成可复用实测或等待复测原因",
+      "baseline_conditions": {
+        "environment": "QA",
+        "service_version": "",
+        "resources": "",
+        "contract_version": "",
+        "load_model": "closed",
+        "users": 0,
+        "spawn_rate": 0,
+        "wait_model": "",
+        "steady_duration_s": 0,
+        "data_summary": "",
+        "latency_source": ""
+      },
+      "observed_metrics": {
+        "target_success_rps": null,
+        "p50_ms": null,
+        "p95_ms": null,
+        "p99_ms": null,
+        "fail_rate_pct": null
+      },
+      "thresholds_snapshot": {
+        "p95_ms": null,
+        "p99_ms": null,
+        "error_rate_pct": null,
+        "min_success_rps": null,
+        "source": ""
+      },
+      "evidence": {
+        "report_path": "",
+        "summary_json_path": "",
+        "soak_report_path": "",
+        "server_observation_ref": ""
+      },
+      "last_exploration": {
+        "date": "",
+        "max_tested_users": null,
+        "verdict": "",
+        "continue_condition": ""
+      }
+    }
+  ]
+}
