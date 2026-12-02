@@ -188,7 +188,7 @@ description: |
 ```
 
 **关键文档优先级：**
-- 架构设计 (SAD.md) > 需求文档 (PRD.md) > 模块文档 > 指南
+- 可执行规格 (docs/specs/*-spec.md) > 架构设计 (SAD.md) > 需求文档 (PRD.md) > 模块文档 > 指南
 
 ---
 
@@ -489,7 +489,7 @@ docs/plans/
 
 **project-planning 会自动：**
 1. 判断需求清晰度
-2. 选择合适的模式（Brainstorming 或 Writing Plans）
+2. 选择合适的模式（分析驱动模式，或在需求清晰 / 已有 Executable Spec 时走直写计划模式）
 3. 产出计划文档（包含设计和实施，根据复杂度决定详细程度）
 4. 保存到 `docs/plans/001-feature-name.md`
 
