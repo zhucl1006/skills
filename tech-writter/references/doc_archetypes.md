@@ -18,7 +18,7 @@
 
 ## 2. 三类档案骨架
 
-每类档案必须按以下固定顺序组织一级章节。若某章节经代码核查确认不适用（如无持久化存储的纯无状态网关），保留标题并在正文显式写明「不适用：<基于源码的具体原因>」，不得静默删除或留空。
+每类档案必须按以下固定顺序组织一级章节。若某章节经代码核查确认不适用（如无持久化存储的纯无状态网关），保留标题并在正文显式写明「不适用：<基于源码的具体原因>」，不得静默删除或留空。各章节括号内的配图提示仅在 `diagram_density != "text_first"` 时生效，并严格按 `archive_target` 双模分流（`notion` 模式使用 `/archify` 产出独立 HTML 并内嵌；`markdown` 模式不使用 `/archify`，直接使用语法合规的原生 `mermaid` 代码块或结构化表格）。
 
 ### 2.1 `system_architecture`（系统与项目架构档案，固定 7 章）
 
@@ -27,8 +27,8 @@
 - **固定章节顺序**：
   1. **系统定位与边界**：系统目标、运行时拓扑、核心职责与明确非职责（Explanation）
   2. **核心组件与职责矩阵**：子系统划分、模块入口、同步与异步依赖关系表（Reference + Explanation）
-  3. **关键链路与数据流（`/archify` `architecture` / `sequence` / `dataflow`）**：主请求路径、分支条件、数据流向与读图结论（Explanation）
-  4. **存储与状态模型（`/archify` `erd` / `lifecycle`）**：核心实体关系、存储引擎分工、缓存与关键状态迁移（Reference + Explanation）
+  3. **关键链路与数据流（Notion: `/archify` `architecture` / `sequence` / `dataflow`；Markdown: 原生 `mermaid` `flowchart` / `sequenceDiagram` 或表格）**：主请求路径、分支条件、数据流向与读图结论（Explanation）
+  4. **存储与状态模型（Notion: `/archify` `erd` / `lifecycle`；Markdown: 原生 `mermaid` `erDiagram` / `stateDiagram-v2` 或表格）**：核心实体关系、存储引擎分工、缓存与关键状态迁移（Reference + Explanation）
   5. **设计权衡与非功能约束**：架构取舍、备选方案、安全与鉴权隔离边界、限流/超时/降级规则（Explanation + Reference）
   6. **部署与外部依赖**：部署拓扑、运维入口、构建/启动/健康检查命令与外部服务依赖清单（How-to + Reference）
   7. **Known Gaps / Assumptions**：未核验模块、外部依赖黑盒与待确认假设
@@ -39,11 +39,11 @@
 - **适用场景**：后端微服务交接、API 契约交付、接口与数据模型联合评审
 - **固定章节顺序**（字段与示例格式严格对齐 [api_doc_spec.md](./api_doc_spec.md)）：
   1. **服务概述（Overview）**：服务名称、版本、Base URL、技术栈与上下游依赖（Reference）
-  2. **认证与授权（Authentication & Authorization）**：认证协议、Token 获取与刷新流程（配 `/archify` `sequence` 图）、角色权限矩阵（Reference + Explanation）
+  2. **认证与授权（Authentication & Authorization）**：认证协议、Token 获取与刷新流程（Notion 配 `/archify` `sequence` 图；Markdown 配原生 `mermaid` `sequenceDiagram`）、角色权限矩阵（Reference + Explanation）
   3. **API 接口参考（API Reference）**：按资源分组；每端点含 Method/Path/Status、参数表、请求/成功/错误示例与 cURL（Reference）
   4. **错误码对照（Error Code Reference）**：统一错误信封结构、按 HTTP 状态分组的业务错误码表（Reference）
-  5. **核心内部逻辑（Internal Logic）**：关键业务分支、幂等、并发控制或状态机（配 `/archify` `workflow` / `lifecycle` 图 + 输入/判断/输出/副作用文字说明）（Explanation）
-  6. **数据库结构（Database Schema）**：核心表结构、列类型与约束、索引策略（配 `/archify` `erd` 图）（Reference）
+  5. **核心内部逻辑（Internal Logic）**：关键业务分支、幂等、并发控制或状态机（Notion 配 `/archify` `workflow` / `lifecycle` 图；Markdown 配原生 `mermaid` `flowchart` / `stateDiagram-v2` + 输入/判断/输出/副作用文字说明）（Explanation）
+  6. **数据库结构（Database Schema）**：核心表结构、列类型与约束、索引策略（Notion 配 `/archify` `erd` 图；Markdown 配原生 `mermaid` `erDiagram`）（Reference）
   7. **性能、限流与异步任务（Performance, Rate Limiting & Async Jobs）**：限流阈值、超时配置、分页策略、缓存 TTL 与队列消费者行为（Reference）
   8. **版本变更记录（Version Changelog）**：注明比对基线，按新增/变更/弃用/移除/Breaking Changes 分类（Reference）
   9. **Known Gaps / Assumptions**：未核验端点、缺失示例或未阅读代码区
@@ -55,7 +55,7 @@
 - **固定章节顺序**：
   1. **交接范围与前置条件**：专题目标、适用版本或提交基线、前置权限与环境依赖、Explicit Out of Scope（Explanation）
   2. **代码入口与核心模块索引（真实路径/符号）**：入口文件、关键类/函数符号、目录职责与调用起点索引（Reference）
-  3. **核心流程与状态机（`/archify` `workflow` / `lifecycle`）**：关键流程分支、状态迁移、副作用与失败回退路径（Explanation）
+  3. **核心流程与状态机（Notion: `/archify` `workflow` / `lifecycle`；Markdown: 原生 `mermaid` `flowchart` / `stateDiagram-v2`）**：关键流程分支、状态迁移、副作用与失败回退路径（Explanation）
   4. **本地运行、配置项与验证命令**：配置项默认值与生效边界（Reference）及可复制执行的启动/测试/验证命令（How-to，拆分子章节不混写）
   5. **已知风险、排障路径与待办**：高频故障定位步骤、日志/指标观察点、回滚手段与后续待办（How-to + Reference）
   6. **Known Gaps / Assumptions**：未覆盖边界、未实测环境条件与待确认假设

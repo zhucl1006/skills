@@ -118,7 +118,7 @@
 
 #### 7. tech-writter
 
-**工程技术档案编写专家** - 先读源码、路由、Schema、配置与测试建立事实证据清单，融合 Diátaxis 象限分离与克制表达规范，通过单题三选一澄清锁定交付维度，经 `/archify finalize` 严格门禁产出交互式 HTML / 静态 SVG 图表，并支持 Notion（File Upload + `<embed>`）与本地 Markdown 双端归档。
+**工程技术档案编写专家** - 先读源码、路由、Schema、配置与测试建立事实证据清单，融合 Diátaxis 象限分离与克制表达规范，通过单题三选一澄清锁定交付维度，按归档目标执行双模画图（Notion 模式经 `/archify finalize` 门禁产出交互式 HTML 并以 File Upload + `<embed>` 内嵌；本地 Markdown 模式免 `/archify`，直接使用原生 `mermaid` 代码块或结构化表格），支持 Notion 与本地 Markdown 双端归档。
 
 **使用场景：**
 - 输出系统与项目架构全景档案（`system_architecture`）
@@ -187,7 +187,7 @@
   user-story-writer（3C/INVEST/编号 AC/DoR） → spec-writer（数据/接口契约・状态矩阵・AC 测试映射）
         ↓
 阶段三：规划、研发执行与技术档案（Plan, Implement & Handoff）
-  project-planning（有 Spec 时直写 TDD 计划） → project-workflow（TDD 实施・图谱门禁・文档同步） → tech-writter（源码取证档案・/archify 出图・双端归档）
+  project-planning（有 Spec 时直写 TDD 计划） → project-workflow（TDD 实施・图谱门禁・文档同步） → tech-writter（源码取证档案・双模画图・双端归档）
         ↓
 阶段四：压测验证与诊断闭环（Perf & Triage）
   perf-test-planning → perf-test-review → 施压执行 → perf-test-report →（异常/回退时）perf-test-triage
@@ -197,7 +197,7 @@
 **常用子链路：**
 - **文档与研发链路**：`project-docs-setup → project-planning → project-workflow`
 - **敏捷需求到交付链路**：`epic-writer → user-story-writer → spec-writer → project-planning → project-workflow`
-- **技术档案与交接链路**：`tech-writter（源码取证 → 单题澄清 → /archify finalize 出图 → Notion / Markdown 归档）`
+- **技术档案与交接链路**：`tech-writter（源码取证 → 单题澄清 → 按目标双模画图［Notion: /archify HTML | Markdown: 原生 Mermaid/表格］ → 双端归档）`
 - **全生命周期压测链路**：`perf-test-planning → perf-test-review → 执行工具 → perf-test-report → perf-test-triage`
 
 ---
@@ -316,7 +316,7 @@ python3 perf-test-report/scripts/loadreport.py \
 ### 技术档案编写与双端归档
 
 ```bash
-# 基于源码梳理系统架构、后端 API 或专题交接档案（含 /archify 出图与 Notion/Markdown 归档）
+# 基于源码梳理系统架构、后端 API 或专题交接档案（按目标双模画图：Notion 用 /archify，Markdown 用原生 Mermaid/表格）
 /tech-writter
 # 或说："帮我写一份服务技术档案"
 ```
@@ -425,7 +425,7 @@ skills/
 ### 📋 完整的文档、技术档案与规格体系
 - 产品需求文档（PRD）、软件架构设计（SAD）、AI 开发指南与模块文档
 - 人机双读 Epic Brief、用户故事（`AC-01..N` / DoR）与 Executable Spec（数据/接口契约 + AC 验证矩阵）
-- 基于源码取证的技术档案（`tech-writter`）：Diátaxis 象限分离 + `/archify` 门禁出图 + Notion / Markdown 双端归档
+- 基于源码取证的技术档案（`tech-writter`）：Diátaxis 象限分离 + 按归档目标双模画图（Notion 用 `/archify` HTML / Markdown 免 `/archify` 原生 Mermaid） + 双端归档
 
 ### 🤖 智能开发工作流
 - 四段闭环工作流：文档立项 → 故事与规格 → 计划与实施 → 压测与诊断

@@ -1,4 +1,4 @@
 interface:
   display_name: "技术档案编写专家"
-  short_description: "基于源码取证生成工程技术档案，集成单题澄清、Archify 门禁出图与 Notion/Markdown 双端归档"
-  default_prompt: "使用 $tech-writter 基于当前代码仓库梳理并输出结构化技术档案，完成 Archify 图表校验后归档。"
+  short_description: "基于源码取证生成工程技术档案，集成单题澄清、按归档目标双模画图（Notion 用 Archify / Markdown 原生 Mermaid）与双端归档"
+  default_prompt: "使用 $tech-writter 基于当前代码仓库梳理并输出结构化技术档案，按归档目标完成双模图表绘制与归档。"
