@@ -4,11 +4,11 @@
 
 ## 简介
 
-这个仓库包含了一系列可以在 AI Coding Agent（如 Claude Code / Codex 等）中使用的标准 Skills，涵盖**敏捷需求与规格定义、项目文档与研发执行、源码取证技术档案编写、API / BFF / 后端服务全生命周期压测，以及通用效率与复杂概念通俗化表达**。
+这个仓库包含了一系列可以在 AI Coding Agent（如 Claude Code / Codex 等）中使用的标准 Skills，涵盖**敏捷需求与规格定义、项目文档与研发执行、源码取证技术档案编写、API / BFF / 后端服务全生命周期压测、跨项目 UI/UX 升级顾问，以及通用效率与复杂概念通俗化表达**。
 
 核心理念：**文档先行，契约驱动，证据闭环** —— 通过人机双读的需求规格、结构化的开发计划、基于源码取证的技术档案与标准化的压测验证体系，确保从立项到交接与容量验收全程可追溯、可复现。
 
-## 可用 Skills（共 12 个 Skills）
+## 可用 Skills（共 13 个 Skills）
 
 ### 一、敏捷需求与规格三件套（AI 时代人机双读）
 
@@ -191,9 +191,31 @@
 
 ---
 
+### 五、跨项目 UI/UX 升级顾问（元技能）
+
+#### 13. uiux-upgrade-advisor
+
+**跨项目 UI/UX 升级顾问（Meta-Skill）** - 引导完成从**实时开源 UI/UX Skills 调研 → 目标项目三维诊断 → 项目级防冲突选型 → 可执行 4 阶段升级路线**的完整闭环。将实际干活的 UI/UX 设计类 Skills 引导安装为**项目级**（`<project>/.agents/skills/`），避免不同项目的视觉规则互相污染全局上下文。
+
+**使用场景：**
+- 实时调研 GitHub 高星开源 UI/UX Agent Skills，按问题域归类与对比不同流派
+- 对目标代码库执行技术栈/样式 Token、仓库规则与界面截图三维诊断，定位视觉与交互短板
+- 按「1 个定调底座 + 1 个精修打磨 + 0–1 个平台/动效兜底」推荐防冲突项目级 2–3 件套组合
+- 制定带具体文件路径、可复制 Kickoff Prompt 与构建/类型检查/E2E 回归门禁的 Phase 0–3 升级方案
+
+**触发方式：**
+- "调研最新的开源 UI/UX skills" / "帮我诊断这个项目的 UI/UX 并制定升级方案" / "给这个项目选一套不冲突的 UI/UX skills" / `$uiux-upgrade-advisor`
+
+**产出与工具：**
+- 🔎 [scripts/fetch_uiux_skills.py](./uiux-upgrade-advisor/scripts/fetch_uiux_skills.py) - 基于已认证 `gh api` + 并发请求的实时 GitHub 高星 Skills 调研脚本
+- 🧭 项目级防冲突 Skills 组合与精确安装命令（`npx skills add ...`）
+- 🗺️ Phase 0–3 分阶段升级路线与可复制执行 Prompt（不破坏既有业务逻辑与测试）
+
+---
+
 ## 四段闭环工作流
 
-11 个工程核心 Skills 构成从**文档与立项 → 需求与规格 → 计划与实现（含源码取证交接） → 压测与诊断**的四段闭环工作流（另配显式 `/simple` 通用效率技能按需零底噪随调）：
+11 个工程核心 Skills 构成从**文档与立项 → 需求与规格 → 计划与实现（含源码取证交接） → 压测与诊断**的四段闭环工作流（另配跨项目 UI/UX 升级顾问 `uiux-upgrade-advisor` 与显式 `/simple` 通用效率技能按需调用）：
 
 ```text
 阶段一：文档与立项（Docs & Epic）
@@ -258,12 +280,12 @@ uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief
 ### 从 GitHub 安装
 
 ```bash
-# 安装全部 12 个 skills（推荐）
+# 安装全部 13 个 skills（推荐）
 npx skills add https://github.com/zhucl1006/skills \
   --skill epic-writer --skill user-story-writer --skill spec-writer \
   --skill project-docs-setup --skill project-planning --skill project-workflow --skill tech-writter \
   --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage \
-  --skill simple
+  --skill simple --skill uiux-upgrade-advisor
 
 # 按套组安装：敏捷需求与规格三件套
 npx skills add https://github.com/zhucl1006/skills --skill epic-writer --skill user-story-writer --skill spec-writer
@@ -273,6 +295,9 @@ npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup --
 
 # 按套组安装：性能与压测标准四件套
 npx skills add https://github.com/zhucl1006/skills --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
+
+# 安装跨项目 UI/UX 升级顾问（推荐全局安装，用于跨项目调研与选型）
+npx skills add https://github.com/zhucl1006/skills --skill uiux-upgrade-advisor
 
 # 安装通用效率 / 表达 skill（显式 /simple 触发，0 常驻 Token 底噪）
 npx skills add https://github.com/zhucl1006/skills --skill simple
@@ -286,12 +311,12 @@ npx skills add https://github.com/zhucl1006/skills --skill tech-writter
 ```bash
 cd /path/to/this/repo
 
-# 安装全部 12 个 skills
+# 安装全部 13 个 skills
 npx skills add . \
   --skill epic-writer --skill user-story-writer --skill spec-writer \
   --skill project-docs-setup --skill project-planning --skill project-workflow --skill tech-writter \
   --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage \
-  --skill simple
+  --skill simple --skill uiux-upgrade-advisor
 ```
 
 ### 压测报告工具依赖（`perf-test-report`）
@@ -309,6 +334,19 @@ python3 perf-test-report/scripts/loadreport.py \
   --input run.html \
   --meta meta.yaml \
   --out reports/<场景>/<类型>/<YYYYMMDD-HHmm>
+```
+
+### UI/UX 实时调研脚本依赖（`uiux-upgrade-advisor`）
+
+- Python 3（仅使用标准库）
+- 已认证的 GitHub CLI（`gh auth login`，用于并发查询 GitHub API，避免匿名 403 限流）
+
+```bash
+# 查询基线仓库 + 发现高星新秀
+python3 uiux-upgrade-advisor/scripts/fetch_uiux_skills.py --search
+
+# 按关键词定向检索（跳过基线查询）
+python3 uiux-upgrade-advisor/scripts/fetch_uiux_skills.py --no-baseline --query "ui ux skill" --min-stars 100 --limit 5
 ```
 
 ---
@@ -365,6 +403,14 @@ python3 perf-test-report/scripts/loadreport.py \
 /simple 什么是零拷贝（Zero-Copy）？
 /simple <粘贴报错信息、代码片段或技术文档段落>
 /simple
+```
+
+### 跨项目 UI/UX 升级顾问
+
+```bash
+# 调研最新开源 UI/UX Skills、诊断目标项目并产出防冲突项目级选型与 4 阶段升级路线
+/uiux-upgrade-advisor
+# 或说："帮我诊断这个项目的 UI/UX，推荐一套项目级 skills 并制定升级计划"
 ```
 
 ---
@@ -446,8 +492,16 @@ skills/
 │       ├── bug-report-evidence.template.md
 │       ├── failure-classification-and-tracing.md
 │       └── server-observability-guide.md
-└── simple/                                    # 12. 12 岁大白话解释器（显式 /simple 触发）
-    └── SKILL.md
+├── simple/                                    # 12. 12 岁大白话解释器（显式 /simple 触发）
+│   └── SKILL.md
+└── uiux-upgrade-advisor/                      # 13. 跨项目 UI/UX 升级顾问元技能
+    ├── SKILL.md
+    ├── agents/openai.yaml
+    ├── references/
+    │   ├── skill-matrix.md
+    │   └── upgrade-playbook.md
+    └── scripts/
+        └── fetch_uiux_skills.py
 ```
 
 ---
