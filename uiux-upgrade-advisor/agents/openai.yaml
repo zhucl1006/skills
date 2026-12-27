@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI/UX 升级顾问"
+  short_description: "实时调研高星开源 UI/UX Agent Skills，三维诊断目标项目并推荐防冲突项目级技能组合与 4 阶段测试安全升级路线"
+  default_prompt: "使用 $uiux-upgrade-advisor 调研最新开源 UI/UX Skills，结合当前项目现状给出项目级防冲突选型与分阶段升级方案。"
