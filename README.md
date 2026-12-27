@@ -4,11 +4,11 @@
 
 ## 简介
 
-这个仓库包含了一系列可以在 AI Coding Agent（如 Claude Code / Codex 等）中使用的标准 Skills，涵盖**敏捷需求与规格定义、项目文档与研发执行、源码取证技术档案编写，以及 API / BFF / 后端服务全生命周期压测**。
+这个仓库包含了一系列可以在 AI Coding Agent（如 Claude Code / Codex 等）中使用的标准 Skills，涵盖**敏捷需求与规格定义、项目文档与研发执行、源码取证技术档案编写、API / BFF / 后端服务全生命周期压测，以及通用效率与复杂概念通俗化表达**。
 
 核心理念：**文档先行，契约驱动，证据闭环** —— 通过人机双读的需求规格、结构化的开发计划、基于源码取证的技术档案与标准化的压测验证体系，确保从立项到交接与容量验收全程可追溯、可复现。
 
-## 可用 Skills（共 11 个核心 Skills）
+## 可用 Skills（共 12 个 Skills）
 
 ### 一、敏捷需求与规格三件套（AI 时代人机双读）
 
@@ -175,9 +175,25 @@
 
 ---
 
+### 四、通用效率 / 表达
+
+#### 12. simple
+
+**12 岁大白话解释器** - 用 12 岁能听懂的大白话、日常类比（附类比与现实的诚实差异点）和最多 3–4 步清晰短句，解释任何复杂概念、代码、报错或技术文档。采用显式 `/simple` 斜杠触发设计（`disable-model-invocation: true`，**0 常驻 Token 底噪**，平时不占用模型自动发现上下文）。
+
+**使用场景：**
+- `/simple <概念或问题>`：快速建立陌生技术概念或机制的准确直觉
+- `/simple <代码/报错/文档段落>`：把晦涩实现、报错堆栈或官方文档逐块拆成人话
+- `/simple`（不带参数）：把上一轮对话中刚讲过的复杂内容自动用 12 岁大白话重讲一遍
+
+**触发方式：**
+- 仅限显式调用：`/simple` / `/simple <内容>`（`disable-model-invocation: true`）
+
+---
+
 ## 四段闭环工作流
 
-11 个核心 Skills 构成从**文档与立项 → 需求与规格 → 计划与实现（含源码取证交接） → 压测与诊断**的四段闭环工作流：
+11 个工程核心 Skills 构成从**文档与立项 → 需求与规格 → 计划与实现（含源码取证交接） → 压测与诊断**的四段闭环工作流（另配显式 `/simple` 通用效率技能按需零底噪随调）：
 
 ```text
 阶段一：文档与立项（Docs & Epic）
@@ -242,11 +258,12 @@ uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief
 ### 从 GitHub 安装
 
 ```bash
-# 安装全部 11 个核心 skills（推荐）
+# 安装全部 12 个 skills（推荐）
 npx skills add https://github.com/zhucl1006/skills \
   --skill epic-writer --skill user-story-writer --skill spec-writer \
   --skill project-docs-setup --skill project-planning --skill project-workflow --skill tech-writter \
-  --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
+  --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage \
+  --skill simple
 
 # 按套组安装：敏捷需求与规格三件套
 npx skills add https://github.com/zhucl1006/skills --skill epic-writer --skill user-story-writer --skill spec-writer
@@ -257,6 +274,9 @@ npx skills add https://github.com/zhucl1006/skills --skill project-docs-setup --
 # 按套组安装：性能与压测标准四件套
 npx skills add https://github.com/zhucl1006/skills --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
 
+# 安装通用效率 / 表达 skill（显式 /simple 触发，0 常驻 Token 底噪）
+npx skills add https://github.com/zhucl1006/skills --skill simple
+
 # 或单独安装任意 skill（例如 tech-writter）
 npx skills add https://github.com/zhucl1006/skills --skill tech-writter
 ```
@@ -266,11 +286,12 @@ npx skills add https://github.com/zhucl1006/skills --skill tech-writter
 ```bash
 cd /path/to/this/repo
 
-# 安装全部 11 个 skills
+# 安装全部 12 个 skills
 npx skills add . \
   --skill epic-writer --skill user-story-writer --skill spec-writer \
   --skill project-docs-setup --skill project-planning --skill project-workflow --skill tech-writter \
-  --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage
+  --skill perf-test-planning --skill perf-test-review --skill perf-test-report --skill perf-test-triage \
+  --skill simple
 ```
 
 ### 压测报告工具依赖（`perf-test-report`）
@@ -335,6 +356,15 @@ python3 perf-test-report/scripts/loadreport.py \
 
 # 4. 异常与性能回退 7 步诊断
 /perf-test-triage
+```
+
+### 通用效率 / 表达（显式触发，0 常驻底噪）
+
+```bash
+# 解释复杂概念、代码/报错/文档段落，或不带参数把上一轮复杂内容重讲一遍
+/simple 什么是零拷贝（Zero-Copy）？
+/simple <粘贴报错信息、代码片段或技术文档段落>
+/simple
 ```
 
 ---
@@ -410,12 +440,14 @@ skills/
 │   │   └── meta.template.yaml
 │   └── scripts/
 │       └── loadreport.py
-└── perf-test-triage/                          # 11. 压测失败与回退诊断 skill
-    ├── SKILL.md
-    └── references/
-        ├── bug-report-evidence.template.md
-        ├── failure-classification-and-tracing.md
-        └── server-observability-guide.md
+├── perf-test-triage/                          # 11. 压测失败与回退诊断 skill
+│   ├── SKILL.md
+│   └── references/
+│       ├── bug-report-evidence.template.md
+│       ├── failure-classification-and-tracing.md
+│       └── server-observability-guide.md
+└── simple/                                    # 12. 12 岁大白话解释器（显式 /simple 触发）
+    └── SKILL.md
 ```
 
 ---
