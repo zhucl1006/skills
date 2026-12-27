@@ -85,16 +85,14 @@ description: |
 3. 根据报告修复问题
 4. 重新运行审查直到没有重大问题
 
-### Code Review Graph 基线
+### 文件索引与源码影响核查基线
 
-处理非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更时，在正式实施前使用 Code Review Graph。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
+处理非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更时，使用纯源码、文件索引与 `rg` 完成实施前定位与修改后影响核查。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
 
-- CLI 是基础路径；MCP 是优先增强路径。只有 MCP 工具已实际暴露且调用成功时，才依赖其结果，不能仅凭配置文件存在判定可用。
-- 所有查询必须绑定 `git rev-parse --show-toplevel` 返回的准确仓库根目录或已验证的唯一 alias。
-- 未注册仓库不得静默注册；只提供准确命令并等待用户显式操作。
-- 空图、陈旧图、无法刷新或不支持的查询不得产生“低风险”完成结论。
-- MCP/CLI 失败时只记录一次限制，立即降级为 `rg` 调用点、真实 diff、测试、包边界、schema、配置和仓库 harness 分析。
-- 图谱用于收敛阅读和审查范围，不得替代测试、CI、类型检查、安全检查或项目专属 harness。
+- **先索引，后读码**：优先查阅 `docs/README.md`（核心代码路径索引）或 `docs/CODE-INDEX.md`（如存在）锁定模块目录，再用 `git ls-files <dir>` / `rg --files <dir>` 获取实时文件索引并用 `rg -n` 精准定位符号与调用点，避免全仓盲读。
+- **锚定准确仓库**：所有索引、检索与 diff 核查均基于 `git rev-parse --show-toplevel` 返回的当前仓库根目录。
+- **改后真实变更核对**：完成修改后，基于 `git diff --name-only` / `git diff --stat` 与 `rg` 反向核查变更符号的下游调用点，对照计划验证矩阵补齐测试与检查。
+- **证据以实测为准**：文件索引与搜索仅用于收敛阅读和审查范围，不得替代测试、CI、类型检查、安全检查或项目专属 harness。
 
 ### 输出预算
 
@@ -252,34 +250,22 @@ else:
 3. 检查计划状态（待执行/进行中/已完成）
 ```
 
-### 3.1.1 实施前 Code Review Graph 复核
+### 3.1.1 实施前文件索引与源码影响复核
 
 对适用任务执行：
 
 ```bash
 ROOT="$(git rev-parse --show-toplevel)"
-uvx code-review-graph repos
-uvx code-review-graph status --repo "$ROOT"
+git ls-files <计划目标目录>          # 或 rg --files <计划目标目录>
+rg -n "<关键符号或契约>" <计划目标目录>
 ```
 
 复核规则：
 
-1. 确认当前仓库与计划中的仓库根目录一致，不得复用名称或结构相似仓库的图谱。
-2. 图谱落后于当前 `HEAD`、未覆盖当前工作树、刚经历 rebase 或大批量变更时，运行：
-
-```bash
-uvx code-review-graph update --repo "$ROOT" --base HEAD --brief
-```
-
-3. MCP 实际可调用时，优先使用 impact-radius 校验候选文件/符号；跨模块行为增加 affected-flow，并使用 minimal-context 或 review-context 收敛源码。工具名称以当前环境实际暴露为准，常见名称为 `get_impact_radius_tool`、`get_affected_flows_tool`、`get_minimal_context_tool` 和 `get_review_context_tool`。
-4. 图谱分析与计划中的影响模块、公共契约、持久化/配置影响或验证矩阵不一致时，先更新计划并确认范围，再修改代码。
-5. 仓库未注册时不得自动注册，向用户提供：
-
-```bash
-uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
-```
-
-6. 图谱不可用时执行一次降级说明并继续源码分析，不在工具问题上重复空转。
+1. 确认当前仓库根目录与计划中的仓库一致。
+2. 用实时文件索引与 `rg` 复核计划涉及的候选文件、公共契约（API / Event / Schema / Type）和上下游调用点是否相对计划编写时发生变化。
+3. 若最新源码影响范围与计划中的受影响模块、公共契约、持久化/配置影响或验证矩阵不一致，先更新计划并确认范围，再修改代码。
+4. 静态文档索引与源码存在漂移时，一律以实时文件索引和当前源码为准，并在 Phase 4 同步更新索引。
 
 ### 3.2 创建任务列表
 
@@ -295,7 +281,7 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
   1. 标记 todo 为 in_progress
   2. 参考相关文档执行任务
   3. 运行测试/验证
-  4. 对实际变更执行图谱或降级影响复核
+  4. 对实际变更执行 `git diff` 与 `rg` 调用点影响复核
   5. 标记 todo 为 completed
   6. 更新计划文件中的任务状态 [x]
   7. 在执行记录表格中添加记录
@@ -324,8 +310,9 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
 
 ```
 1. 确认所有任务完成
-2. 使用准确仓库根目录执行修改后分析：
-   `uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief`
+2. 基于准确仓库根目录执行修改后真实变更核对：
+   - `git diff --stat` 与 `git diff --name-only` 核对实际改动文件是否越出写入边界
+   - 对变更的公共符号、接口、Schema 或配置项用 `rg -n` 反向检索下游调用点与测试覆盖
 3. 将实际受影响模块、流程、测试缺口和风险与计划验证矩阵对照
 4. 运行与实际风险匹配的测试、类型检查、安全检查和仓库 harness
 5. 执行代码审查
@@ -343,7 +330,7 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
 
 使用通用型 agent 进行代码质量检查：
 
-审查输入优先采用 MCP review-context/minimal-context 或 CLI/`rg` 降级分析收敛出的候选源码、真实 diff、受影响流程和验证证据。图谱输出必须用源码和测试交叉验证，不能直接当作审查结论。
+审查输入优先采用文件索引与 `rg` 收敛出的候选源码、真实 `git diff`、受影响调用链和验证证据，所有问题结论必须用源码和测试交叉验证。
 
 ```
 循环执行直到没有重大问题：
@@ -428,7 +415,8 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
 
 | 变更类型 | 需更新的文档 |
 |----------|-------------|
-| 新增模块 | docs/modules/{module}.md, docs/specs/SAD.md |
+| 新增模块 | docs/modules/{module}.md, docs/specs/SAD.md, docs/README.md（核心代码路径索引） |
+| 模块或入口路径调整 | docs/README.md（核心代码路径索引） |
 | API 变更 | docs/api/*.md |
 | 数据库变更 | docs/database/SCHEMA.md |
 | 新增功能 | docs/specs/PRD.md |
@@ -450,10 +438,7 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
 | 代码审查 agent 执行失败 | 检查错误信息，尝试重新执行或跳过代码审查 |
 | 代码审查发现阻塞性问题 | 必须修复后才能继续，记录到执行记录 |
 | 代码审查迭代超过 5 轮 | 与用户讨论是否继续优化；如上下文过大，提示用户先执行 `/compact` |
-| MCP 已配置但工具未暴露或调用失败 | 记录一次限制，继续 CLI 基线；不宣称 MCP 可用 |
-| Code Review Graph 仓库未注册 | 提供准确 `register` 命令，不自动注册；立即走降级影响分析 |
-| 图谱为空、陈旧且无法刷新 | 不采用其低风险/token-savings 结论；使用源码、测试、schema、包边界和 harness |
-| `detect-changes` 执行失败或不支持 | 记录失败证据，使用 `git diff`、`rg` 调用点和风险匹配验证替代 |
+| 文档索引与当前代码目录不一致 | 以 `git ls-files` / `rg --files` 实时文件索引和当前源码为准，并在 Phase 4 同步更新 `docs/README.md` 中的代码路径索引 |
 | 计划执行中断 | 恢复时读取计划文件，从未完成任务继续 |
 | 任务执行失败 | 记录失败原因到执行记录，询问用户处理方式 |
 | 需求变更 | 更新计划文件，标记原任务状态，添加新任务 |

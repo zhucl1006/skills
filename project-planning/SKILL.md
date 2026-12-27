@@ -21,7 +21,7 @@ description: Use when 需要把一个功能从模糊想法推进到可执行开�
 2. 模板来源：`./plan-templates/combined-plan-template.md`。
 3. 文档必须同时包含：
    - 需求分析（目标、边界、风险、隐含需求、验收标准）
-   - 代码影响分析（适用时记录图谱状态、受影响模块、公共契约、持久化/配置影响和验证矩阵）
+   - 代码影响分析（适用时记录文件索引定位、受影响模块、公共契约、持久化/配置影响和验证矩阵）
    - 执行编排（subagent 适用性、串并行关系、写入边界、阶段门禁）
    - 实施计划（任务拆解、依赖关系、TDD 执行步骤）
    - 状态管理（整体进度、任务状态总览、执行记录）
@@ -57,27 +57,20 @@ description: Use when 需要把一个功能从模糊想法推进到可执行开�
 - 读取相关模块文档（如存在）：`docs/modules/*.md`
 - 检查既有计划：`docs/plans/`
 
-### Step 0.5：Code Review Graph 影响预检
+### Step 0.5：文件索引与源码影响预检
 
 对非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更执行本步骤。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
 
-1. 使用 `git rev-parse --show-toplevel` 获取准确仓库根目录，后续每次查询都传入该路径或已验证的唯一 alias。
-2. CLI 是基础路径：
-   - `uvx code-review-graph repos`
-   - `uvx code-review-graph status --repo "$ROOT"`
-   - 图谱落后于当前 `HEAD`、未覆盖工作树、刚经历 rebase 或大批量变更时，运行 `uvx code-review-graph update --repo "$ROOT" --base HEAD --brief`。
-3. 不得把“配置文件存在”当作 MCP 可用。只有工具已实际暴露且调用成功时，才优先使用 impact-radius；跨模块行为增加 affected-flow，并使用 minimal-context 或 review-context 收敛源码范围。工具名称以当前环境实际暴露为准，常见名称为 `get_impact_radius_tool`、`get_affected_flows_tool`、`get_minimal_context_tool` 和 `get_review_context_tool`。
-4. 仓库未注册时不得静默注册。向用户提供：
-
-```bash
-ROOT="$(git rev-parse --show-toplevel)"
-uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
-```
-
-5. 若 MCP 不可用、仓库未注册、图谱为空/陈旧且无法刷新，或查询不受支持，只记录一次限制，立即降级为 `rg` 调用点、测试、包边界、schema、配置和仓库 harness 分析。
-6. 空图、陈旧图或失败查询的低风险/token-savings 输出不得作为计划证据。图谱结论必须与源码和测试交叉验证。
-
-计划中的影响分析至少记录：图谱状态与证据来源、受影响模块、公共契约、持久化影响、配置影响、受影响流程、风险等级、验证矩阵和降级说明。
+1. 确认准确仓库根目录：`ROOT="$(git rev-parse --show-toplevel)"`。
+2. **文件索引快速定位（先收敛，再读码）**：
+   - 优先查阅静态索引：`docs/README.md` 中的「核心代码路径索引」或 `docs/CODE-INDEX.md`（如存在），快速锁定目标模块、入口、契约与测试目录。
+   - 按目标目录生成实时文件索引，避免全仓扫描：
+     - `git ls-files <target_dir>`（跟踪文件清单，零外部依赖）
+     - 或 `rg --files <target_dir>`（遵循 `.gitignore` 的实时文件索引）
+3. **纯源码 / `rg` 影响追踪**：
+   - 使用 `rg -n` 检索目标符号定义、上下游调用点、路由/入口、公共契约（API / Event / Schema / Type）、持久化、配置引用与对应测试文件。
+   - 打开关键候选源码与测试片段交叉核实调用关系；文档索引若与源码不一致，一律以当前源码和实时文件索引为准。
+4. **沉淀影响与验证矩阵**：在计划文档 1.4 节记录索引定位范围、受影响模块、公共契约、持久化影响、配置影响、受影响流程、风险等级和验证矩阵。索引与 `rg` 仅用于收敛范围，不得替代测试、CI、类型检查、安全检查或项目 harness。
 
 ### Step 1：需求澄清与边界确认
 
@@ -94,7 +87,7 @@ uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
 - 用户路径 / 核心交互
 - 验收标准（AC）草案：改写为可测试条目
 - 风险与假设
-- Code Review Graph 影响分析（适用时）
+- 文件索引与代码影响分析（适用时）
 - 隐含需求清单（权限、空状态、错误状态、性能、兼容性、可观测性）
 
 ### Step 3：产出实施计划
@@ -136,7 +129,7 @@ subagent 编排规则：
 - 可验证：每条 AC 都能映射到测试或验证动作
 - 可编排：串并行关系、写入边界、阶段门禁清晰，无隐式共享写入
 - 可审查：风险前置处理、subagent 使用理由、合并点和验收证据可被独立检查
-- 影响可追踪：图谱/降级证据、源码交叉验证和验证矩阵完整，且未用图谱替代测试、CI、类型检查、安全检查或项目 harness
+- 影响可追踪：文件索引定位、`rg`/源码交叉验证和验证矩阵完整，且关键变更均映射到测试、CI、类型检查、安全检查或项目 harness
 
 ### Step 6：交付与下一步
 

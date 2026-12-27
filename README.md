@@ -91,7 +91,7 @@
 
 **输出：**
 - 📝 `docs/plans/001-feature-name.md` - 开发计划（包含设计、编排、任务与状态追踪）
-- 🔎 非微小工程任务的 Code Review Graph 影响分析、公共契约和验证矩阵
+- 🔎 非微小工程任务的文件索引定位、源码/`rg` 影响分析、公共契约与验证矩阵
 
 ---
 
@@ -107,7 +107,7 @@
 - ✅ 执行指定的开发计划（如 "执行 plan 001"）
 - ✅ TDD 驱动开发流程（RED → GREEN → REFACTOR）
 - ✅ 自动代码质量检查（使用通用型 agent）
-- ✅ Code Review Graph 实施前复核、修改后影响检查与失败降级
+- ✅ 基于文件索引、`rg` 与 `git diff` 的实施前复核、修改后影响检查与工程门禁
 - ✅ 控制命令输出长度，并以简短摘要完成交付
 - ✅ 自动更新项目文档与计划状态
 
@@ -225,7 +225,7 @@
   user-story-writer（3C/INVEST/编号 AC/DoR） → spec-writer（数据/接口契约・状态矩阵・AC 测试映射）
         ↓
 阶段三：规划、研发执行与技术档案（Plan, Implement & Handoff）
-  project-planning（有 Spec 时直写 TDD 计划） → project-workflow（TDD 实施・图谱门禁・文档同步） → tech-writter（源码取证档案・双模画图・双端归档）
+  project-planning（有 Spec 时直写 TDD 计划） → project-workflow（TDD 实施・源码影响门禁・文档同步） → tech-writter（源码取证档案・双模画图・双端归档）
         ↓
 阶段四：压测验证与诊断闭环（Perf & Triage）
   perf-test-planning → perf-test-review → 施压执行 → perf-test-report →（异常/回退时）perf-test-triage
@@ -240,38 +240,30 @@
 
 ---
 
-## Code Review Graph 集成
+## 文件索引与源码影响分析
 
-非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更会启用 `code-review-graph`。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
+非微小代码修改、缺陷修复、代码审查、重构、公共契约变更或重要界面流程变更，采用**零外部依赖**的「文件索引 + `rg` + `git diff`」方式完成快速定位与影响闭环，无需额外部署 CLI/MCP 工具或本地索引数据库。纯文档、微小文案或不影响行为的小修正可说明理由后跳过。
 
-**能力分工：**
-- CLI 是基础路径，负责仓库注册检查、图谱状态、更新和修改后 `detect-changes`。
-- MCP 是优先增强路径，实际暴露且调用成功时用于 impact-radius、affected-flow、minimal-context 和 review-context；常见工具名为 `get_impact_radius_tool`、`get_affected_flows_tool`、`get_minimal_context_tool` 和 `get_review_context_tool`，以当前环境实际暴露名称为准。
-- MCP 仅有配置但未暴露、调用失败，或图谱为空/陈旧且无法刷新时，只记录一次限制并立即降级到 `rg`、真实 diff、测试、包边界、schema、配置和仓库 harness。
-- 图谱用于减少全仓读取和辅助影响分析，不替代测试、CI、类型检查、安全检查或项目专属 harness。
+**两层快速定位机制：**
+- **静态路径索引（快速收敛模块）**：在 `docs/README.md` 维护精简的「核心代码路径索引」（模块 → 目录 → 入口 → 契约/配置 → 测试目录），仅在新增或迁移模块时同步，避免逐文件维护过期。
+- **实时文件索引 + `rg`（事实基准）**：先用 `git ls-files` / `rg --files` 按目标目录生成即时文件索引，再用 `rg -n` 检索符号定义、上下游调用点、公共契约（API / Event / Schema / Type）、持久化与配置引用。
+- **改后真实变更核对**：完成代码修改后，通过 `git diff --stat` / `git diff --name-only` 检查写入边界，并用 `rg -n` 反向核查受改动符号的下游调用点，逐项对照计划中的**验证矩阵**执行测试、类型检查、安全检查与项目 harness。
 
-**基础检查：**
+**常用定位与核对命令：**
 
 ```bash
 ROOT="$(git rev-parse --show-toplevel)"
-uvx code-review-graph repos
-uvx code-review-graph status --repo "$ROOT"
+
+# 1. 目标目录实时文件索引（避免全仓扫描）
+git ls-files <target_dir>        # 或 rg --files <target_dir>
+
+# 2. 符号定义、调用点与契约检索
+rg -n "<symbol_or_contract>" <target_dir>
+
+# 3. 修改后核对实际变更范围
+git diff --stat
+git diff --name-only
 ```
-
-仓库未注册时，skill 不会自动注册。使用准确根目录和唯一 alias 显式执行：
-
-```bash
-uvx code-review-graph register "$ROOT" --alias "<unique-project-alias>"
-```
-
-图谱陈旧时刷新；修改完成后检查实际影响：
-
-```bash
-uvx code-review-graph update --repo "$ROOT" --base HEAD --brief
-uvx code-review-graph detect-changes --repo "$ROOT" --base HEAD --brief
-```
-
-`.code-review-graph/` 是本地派生数据，不应提交到版本库。
 
 ---
 
